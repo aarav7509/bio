@@ -67,6 +67,7 @@ body.dark .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.
 
 <header>
   <nav>
+    
     <a class="nav-brand" href="index.html">
       <span class="nav-brand-name">Vishwa Vijaysheel</span>
       <span class="nav-brand-sub">data &amp; analytics</span>
@@ -76,7 +77,7 @@ body.dark .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.
     </button>
     <div class="nav-menu">
      <ul>
-  <li><a href="index.html" >Home</a></li>
+  <li><a href="index.html">Home</a></li>
   <li class="has-dropdown">
     <button class="nav-dd-toggle" type="button" aria-haspopup="true" aria-expanded="false">
       Projects
@@ -102,6 +103,13 @@ body.dark .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.
       <span>Coming soon</span>
     </p>
   </details>
+  <details class="nav-dd-group">
+    <summary class="nav-dd-label">Visualisations</summary>
+    <a href="gdp-impact.html">
+      Gross Domestic Product Visualisation
+      <span>How does it impact the you?/span>
+    </a>
+  </details>
 </div>
   </li>
   <li><a href="blog.html">Blog</a></li>
@@ -109,13 +117,14 @@ body.dark .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.
       <div class="nav-right">
         <div class="nav-status"><span class="nav-status-dot"></span>Available</div>
         <label class="switch">
-          <input type="checkbox" class="theme-checkbox">
+          <input type="checkbox" class="theme-checkbox" id="themeToggle">
           <span class="slider"></span>
         </label>
       </div>
     </div>
   </nav>
 </header>
+
 
 <main>
   <div class="pk-head">

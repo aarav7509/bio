@@ -1,0 +1,55 @@
+/* clear up / down colours, readable in both modes */
+body { --gain: #1a8a44; --loss: #c0392b; }
+body.dark, html.dark-pre body { --gain: #3bbb63; --loss: #ff6b6b; }
+
+/* GDP impact tool — extends style.css (uses its tokens, so light/dark follows body.dark) */
+.gdp-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(1.2em, 3vw, 2em); align-items: stretch; padding-bottom: 1.6em; }
+@media (max-width: 860px) { .gdp-grid { grid-template-columns: 1fr; } }
+
+.gdp-panel { padding: 1.3em 1.3em 1.5em; }
+.gdp-panel .tabs { margin-bottom: 1.6em; }
+.gdp-field { margin-bottom: 1.6em; }
+.gdp-field:last-child { margin-bottom: 0; }
+.gdp-lab { font-family: var(--mono); font-size: 0.72rem; color: var(--ink-dim); margin-bottom: 0.6em; display: block; }
+.gdp-lab b { color: var(--ink); font-weight: 600; }
+.gdp-row { display: flex; gap: 0.6em; }
+
+.gdp-input {
+  font-family: var(--mono); font-size: 0.95rem; background: var(--bg); color: var(--ink);
+  border: 1px solid var(--line-strong); border-radius: var(--radius);
+  padding: 0.7em 0.9em; width: 100%; min-width: 0; transition: border-color 0.15s ease;
+}
+.gdp-input:focus { border-color: var(--accent); outline: none; }
+.gdp-input:focus-visible { outline: 2px solid var(--accent-bg); outline-offset: 2px; }
+.gdp-cur { width: auto; flex: 0 0 5.6em; font-size: 0.85rem; }
+
+.gdp-big { font-family: var(--display); font-weight: 600; font-size: clamp(2.2rem, 5vw, 3rem); line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; transition: color 0.2s ease; }
+.gdp-big.up { color: var(--gain); }
+.gdp-big.down { color: var(--loss); }
+
+/* range: centre-origin fill, set from JS via --l / --r */
+.gdp-range {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 4px; margin: 1.1em 0 0.6em;
+  border-radius: 0; outline: none; cursor: pointer;
+  background: linear-gradient(to right, var(--line-strong) 0 var(--l, 0%), var(--accent-bg) var(--l, 0%) var(--r, 0%), var(--line-strong) var(--r, 0%) 100%);
+}
+.gdp-range::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--accent-bg); border: 3px solid var(--bg-raise); box-shadow: 0 0 0 1px var(--accent-bg); cursor: grab; }
+.gdp-range::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--accent-bg); border: 3px solid var(--bg-raise); box-shadow: 0 0 0 1px var(--accent-bg); cursor: grab; }
+.gdp-range:focus-visible { outline: 2px solid var(--accent-bg); outline-offset: 6px; }
+.gdp-ticks { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 0.66rem; color: var(--ink-faint); }
+
+.gdp-viz { position: relative; }
+.gdp-viz canvas { display: block; width: 100%; height: 430px; }
+@media (max-width: 860px) { .gdp-viz canvas { height: 380px; } }
+.gdp-legend { display: flex; flex-wrap: wrap; gap: 0.5em 1.2em; padding: 0.8em 1.1em; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 0.68rem; color: var(--ink-dim); }
+.gdp-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 0.5em; }
+.k-base, .k-up, .k-down, .k-avg { border-radius: 1px; width: 12px !important; height: 7px !important; }
+.k-base { background: var(--ink-faint); } .k-up { background: var(--gain); } .k-down { background: transparent; border: 1px dashed var(--loss); } .k-avg { background: var(--accent-bg); height: 2px !important; }
+.gdp-brick-note { margin-left: auto; color: var(--ink-faint); }
+
+.hero-stat-val.up { color: var(--gain); }
+.hero-stat-val.down { color: var(--loss); }
+.hero-stat-val { font-variant-numeric: tabular-nums; }
+.gdp-note { margin-top: 1.2em; font-family: var(--mono); font-size: 0.72rem; color: var(--ink-faint); max-width: 74ch; }
+
+.gdp-cmp { padding: 0.8em 1.1em 1em; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 0.74rem; color: var(--ink); }
