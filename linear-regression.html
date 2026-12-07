@@ -52,17 +52,43 @@
   .plot-stats .blog-head-stat dd { font-size: 1.25rem; }
   .plot-stats .blog-head-stat dd small { font-family: var(--mono); font-size: 0.66rem; color: var(--ink-faint); font-weight: 400; }
 
-  .reg-types { display: flex; flex-direction: column; margin-top: 0.4em; }
-  .reg-type { display: grid; grid-template-columns: minmax(9rem, 14rem) 1fr auto; gap: 1.4em; align-items: baseline; padding: 1.15em 0; border-bottom: 1px solid var(--line); }
-  .reg-type:first-child { border-top: 1px solid var(--line); }
-  .reg-type h3 { font-size: 1.05rem; font-weight: 600; }
-  .reg-type p { color: var(--ink-dim); font-size: 0.92rem; max-width: 58ch; }
-  .reg-type .post-tag-upcoming { font-family: var(--mono); font-size: 0.68rem; padding: 0.25em 0.6em; border-radius: var(--radius); }
+  /* Regression types: open tabs, no enclosing box */
+  .reg-tabbar { border-bottom: 1px solid var(--line); }
+  .reg-tablist { display: flex; gap: 0.8em; margin: 0 0 -1px -0.5em; padding-bottom: 1px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  .reg-tablist::-webkit-scrollbar { display: none; }
+  .reg-tab { position: relative; flex: none; display: flex; align-items: center; gap: 0.6em; padding: 0.6em 0.5em 0.9em; font-family: var(--mono); font-size: 0.82rem; white-space: nowrap; color: var(--ink-dim); background: none; border: 0; cursor: pointer; transition: color .15s ease; }
+  .reg-tab::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--accent-bg); transform: scaleX(0); transform-origin: left; transition: transform .2s ease; }
+  .reg-tab:hover, .reg-tab[aria-selected="true"] { color: var(--ink); }
+  .reg-tab[aria-selected="true"]::after { transform: scaleX(1); }
+  .reg-tab:focus-visible { outline-offset: -2px; border-radius: var(--radius); }
+
+  /* Status dot on the tabs that are still upcoming. Same colours as the .post-tag-upcoming pill. */
+  .reg-tab-dot { --upcoming: #ea580c; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--upcoming); opacity: .55; transition: opacity .15s ease; }
+  html.dark .reg-tab-dot, body.dark .reg-tab-dot, html.dark-pre .reg-tab-dot, [data-theme="dark"] .reg-tab-dot { --upcoming: #facc15; }
+  .reg-tab:hover .reg-tab-dot, .reg-tab[aria-selected="true"] .reg-tab-dot { opacity: 1; }
+
+  .reg-panel { padding-top: 1.8em; }
+  .reg-tabs.is-interactive .reg-panel:not([hidden]) { animation: regPanelIn .2s ease; }
+  @keyframes regPanelIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .reg-tabs.is-interactive .reg-panel:not([hidden]) { animation: none; }
+    .reg-tab::after { transition: none; }
+  }
+
+  .reg-panel-head { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5em 0.9em; }
+  .reg-panel h3 { font-size: 1.15rem; font-weight: 600; }
+  .reg-panel .post-tag-upcoming { flex: none; font-family: var(--mono); font-size: 0.68rem; padding: 0.25em 0.6em; border-radius: var(--radius); }
+  .reg-lede { margin-top: 0.7em; max-width: 58ch; color: var(--ink-dim); font-size: 0.95rem; }
+  .reg-formula { width: fit-content; max-width: 100%; margin-top: 1.3em; padding: 0.8em 1em; border-left: 2px solid var(--accent-bg); border-radius: 0 var(--radius) var(--radius) 0; background: color-mix(in srgb, var(--ink) 4%, transparent); font-family: var(--mono); font-size: 0.82rem; color: var(--ink); overflow-x: auto; }
+  .reg-formula code { display: block; font: inherit; }
+  .reg-formula sub, .reg-formula sup { line-height: 0; font-size: 0.75em; }
+  .reg-live { margin-top: 1.8em; }
+  .article-body.flush.reg-after { margin-top: 2.2em; }
 
   @media (max-width: 760px) {
     .plot-controls { grid-template-columns: 1fr; }
     .plot-stats { grid-template-columns: repeat(2, 1fr); }
-    .reg-type { grid-template-columns: 1fr; gap: 0.5em; }
+    .reg-panel { padding-top: 1.4em; }
     .plot-hint { display: none; }
   }
 </style>
@@ -134,7 +160,7 @@
 <main>
   <section class="page-header">
     <div class="page-label">machine learning / regression</div>
-    <h1 class="page-title">Linear regression, one dragged point at a time</h1>
+    <h1 class="page-title">Regression, one dragged point at a time</h1>
     <p class="page-subtitle">Regression is how a model learns to predict a number. Here you fit a line yourself, then watch the maths find the best one.</p>
   </section>
 
@@ -147,12 +173,30 @@
     </div>
   </section>
 
-  <section class="section" id="playground">
+  <section class="section" id="types">
     <div class="section-head">
-      <span class="section-label">try it</span>
-      <h2 class="section-title">Fit the line yourself</h2>
+      <span class="section-label">choose a type</span>
+      <h2 class="section-title">Types of regression</h2>
     </div>
+    <p class="page-subtitle" style="margin-bottom:1.4em">Linear regression is live. The others are the variations I plan to cover next, each with its own interactive.</p>
 
+    <div class="reg-tabs">
+      <div class="reg-tabbar">
+        <div class="reg-tablist" role="tablist" aria-label="Types of regression">
+          <button class="reg-tab" role="tab" type="button" id="tab-linear" aria-controls="panel-linear" aria-selected="true">Linear</button>
+          <button class="reg-tab" role="tab" type="button" id="tab-multiple" aria-controls="panel-multiple" aria-selected="false" tabindex="-1"><span class="reg-tab-dot" aria-hidden="true"></span>Multiple linear</button>
+          <button class="reg-tab" role="tab" type="button" id="tab-polynomial" aria-controls="panel-polynomial" aria-selected="false" tabindex="-1"><span class="reg-tab-dot" aria-hidden="true"></span>Polynomial</button>
+          <button class="reg-tab" role="tab" type="button" id="tab-regularised" aria-controls="panel-regularised" aria-selected="false" tabindex="-1"><span class="reg-tab-dot" aria-hidden="true"></span>Ridge and Lasso</button>
+          <button class="reg-tab" role="tab" type="button" id="tab-logistic" aria-controls="panel-logistic" aria-selected="false" tabindex="-1"><span class="reg-tab-dot" aria-hidden="true"></span>Logistic</button>
+        </div>
+      </div>
+
+      <div class="reg-panel" role="tabpanel" id="panel-linear" aria-labelledby="tab-linear" tabindex="0">
+        <div class="reg-panel-head"><h3>Linear</h3></div>
+        <p class="reg-lede">One feature predicts one target through a straight line. This one is live, so drag the points and fit it yourself.</p>
+        <div class="reg-formula"><code>ŷ = m·x + b</code></div>
+
+        <div class="reg-live" id="playground">
     <div class="plot-card">
       <div class="plot-bar">
         <span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span>
@@ -180,28 +224,39 @@
       <div class="blog-head-stat"><dt>best possible MSE</dt><dd id="sBest">—</dd></div>
       <div class="blog-head-stat"><dt>R² of your line</dt><dd id="sR2">—</dd></div>
     </dl>
-  </section>
+        </div>
 
-  <section class="section">
-    <div class="article-body flush reg-intro">
+    <div class="article-body flush reg-intro reg-after">
       <div class="section-head"><span class="section-label">what you just did</span></div>
       <p>Each orange segment is a <strong>residual</strong>: the gap between what your line predicts and what the data says. Switch on squared errors and each gap becomes a square. The average area of those squares is the <strong>mean squared error</strong>, the number the model tries to shrink.</p>
       <p>Training a regression model means choosing <em>m</em> and <em>b</em> to minimise that error. For a straight line there is a closed-form answer, <strong>ordinary least squares</strong>, which is what the dashed line shows. Larger models search for the minimum step by step with gradient descent.</p>
       <p><strong>R²</strong> compares your line with simply predicting the average every time. At 1 the line explains all the variation. At 0 it does no better than the average. Below 0 it does worse, which is easy to do with the sliders.</p>
     </div>
-  </section>
+      </div>
 
-  <section class="section">
-    <div class="section-head">
-      <span class="section-label">beyond a straight line</span>
-      <h2 class="section-title">Other types of regression</h2>
-    </div>
-    <p class="page-subtitle" style="margin-bottom:1.4em">A single straight line is the starting point. These are the variations I plan to cover next, each with its own interactive.</p>
-    <div class="reg-types">
-      <div class="reg-type"><h3>Multiple linear</h3><p>Several features predict one target, so the line becomes a plane or a higher-dimensional surface.</p><span class="post-tag-upcoming">upcoming</span></div>
-      <div class="reg-type"><h3>Polynomial</h3><p>Adds powers of x so the model can bend. Useful for curves, and the easiest way to see overfitting.</p><span class="post-tag-upcoming">upcoming</span></div>
-      <div class="reg-type"><h3>Ridge and Lasso</h3><p>Penalise large coefficients to keep a model from chasing noise. Lasso can also drop features entirely.</p><span class="post-tag-upcoming">upcoming</span></div>
-      <div class="reg-type"><h3>Logistic</h3><p>Despite the name, it predicts probabilities and is used for classification. It shares the same linear core.</p><span class="post-tag-upcoming">upcoming</span></div>
+      <div class="reg-panel" role="tabpanel" id="panel-multiple" aria-labelledby="tab-multiple" tabindex="0" hidden>
+        <div class="reg-panel-head"><h3>Multiple linear</h3><span class="post-tag-upcoming">upcoming</span></div>
+        <p class="reg-lede">Several features predict one target, so the line becomes a plane or a higher-dimensional surface.</p>
+        <div class="reg-formula"><code>ŷ = b + m<sub>1</sub>x<sub>1</sub> + m<sub>2</sub>x<sub>2</sub> + … + m<sub>n</sub>x<sub>n</sub></code></div>
+      </div>
+
+      <div class="reg-panel" role="tabpanel" id="panel-polynomial" aria-labelledby="tab-polynomial" tabindex="0" hidden>
+        <div class="reg-panel-head"><h3>Polynomial</h3><span class="post-tag-upcoming">upcoming</span></div>
+        <p class="reg-lede">Adds powers of x so the model can bend. Useful for curves, and the easiest way to see overfitting.</p>
+        <div class="reg-formula"><code>ŷ = b + m<sub>1</sub>x + m<sub>2</sub>x<sup>2</sup> + m<sub>3</sub>x<sup>3</sup> + …</code></div>
+      </div>
+
+      <div class="reg-panel" role="tabpanel" id="panel-regularised" aria-labelledby="tab-regularised" tabindex="0" hidden>
+        <div class="reg-panel-head"><h3>Ridge and Lasso</h3><span class="post-tag-upcoming">upcoming</span></div>
+        <p class="reg-lede">Penalise large coefficients to keep a model from chasing noise. Lasso can also drop features entirely.</p>
+        <div class="reg-formula"><code>Ridge: MSE + λ·Σ m<sup>2</sup></code><code>Lasso: MSE + λ·Σ |m|</code></div>
+      </div>
+
+      <div class="reg-panel" role="tabpanel" id="panel-logistic" aria-labelledby="tab-logistic" tabindex="0" hidden>
+        <div class="reg-panel-head"><h3>Logistic</h3><span class="post-tag-upcoming">upcoming</span></div>
+        <p class="reg-lede">Despite the name, it predicts probabilities and is used for classification. It shares the same linear core.</p>
+        <div class="reg-formula"><code>p = 1 / (1 + e<sup>−(m·x + b)</sup>)</code></div>
+      </div>
     </div>
   </section>
 </main>
@@ -325,6 +380,37 @@
   $('reset').addEventListener('click', () => { pts = SEED.map(p => ({ x: p[0], y: p[1] })); m = 0.3; b = 5.5; draw(); });
 
   draw();
+})();
+</script>
+<script>
+(function () {
+  const root = document.querySelector('.reg-tabs');
+  if (!root) return;
+  const tabs = Array.from(root.querySelectorAll('[role="tab"]'));
+  const panels = tabs.map(t => document.getElementById(t.getAttribute('aria-controls')));
+
+  function select(i, focus) {
+    tabs.forEach((t, j) => {
+      const on = i === j;
+      t.setAttribute('aria-selected', on);
+      t.tabIndex = on ? 0 : -1;
+      panels[j].hidden = !on;
+    });
+    tabs[i].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    if (focus) tabs[i].focus();
+  }
+
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => { root.classList.add('is-interactive'); select(i); });
+    t.addEventListener('keydown', e => {
+      const n = tabs.length;
+      const next = { ArrowRight: (i + 1) % n, ArrowLeft: (i - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
+      if (next === undefined) return;
+      e.preventDefault();
+      root.classList.add('is-interactive');
+      select(next, true);
+    });
+  });
 })();
 </script>
 </body>
