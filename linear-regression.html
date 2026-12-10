@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="assets/css/style.css">
 <style>
   /* Page-specific styles. Everything uses the site's design tokens. */
-  .reg-intro { max-width: 68ch; }
+  .reg-intro { max-width: 115ch; }
   .article-body.flush { margin: 0; padding: 0.4em 0 1em; }
   .article-body.flush h2 { margin-top: 0.4em; }
 
@@ -84,6 +84,25 @@
   .reg-formula sub, .reg-formula sup { line-height: 0; font-size: 0.75em; }
   .reg-live { margin-top: 1.8em; }
   .article-body.flush.reg-after { margin-top: 2.2em; }
+
+  /* Shared styling for the four new plots */
+  .mp { display: block; width: 100%; height: auto; user-select: none; }
+  .mp .g { stroke: var(--line); }
+  .mp .axis { stroke: var(--line-strong); }
+  .mp text { font-family: var(--mono); font-size: 11px; fill: var(--ink-faint); }
+  .mp .ul, .mp .ln, .mp .nz, .mp .bf { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .mp .ul { stroke: var(--accent-bg); stroke-width: 2.5; }
+  .mp .ln { stroke: var(--accent-bg); stroke-width: 2; }
+  .mp .nz { stroke: var(--ink-faint); stroke-width: 1.5; }
+  .mp .bf { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 5 5; }
+  .mp .res { stroke: var(--accent-bg); stroke-width: 1.5; opacity: .85; }
+  .mp .probe { stroke: var(--ink-faint); stroke-dasharray: 2 3; }
+  .mp .pt { fill: var(--ink); stroke: var(--bg-raise); stroke-width: 2; }
+  .mp .pt.hol { fill: var(--bg-raise); stroke: var(--ink); stroke-width: 1.5; }
+  .mp .pt.c1, .mp .pd { fill: var(--accent-bg); }
+  .mp .pd { stroke: var(--bg-raise); stroke-width: 2; }
+  .mp .pd.pn { fill: var(--ink-faint); }
+  .plot-stats .eq { font-size: 0.88rem; overflow-wrap: anywhere; }
 
   @media (max-width: 760px) {
     .plot-controls { grid-template-columns: 1fr; }
@@ -178,16 +197,16 @@
       <span class="section-label">choose a type</span>
       <h2 class="section-title">Types of regression</h2>
     </div>
-    <p class="page-subtitle" style="margin-bottom:1.4em">Linear regression is live. The others are the variations I plan to cover next, each with its own interactive.</p>
+    <p class="page-subtitle" style="margin-bottom:1.4em">Each type has its own interactive. Pick one and play with it.</p>
 
     <div class="reg-tabs">
       <div class="reg-tabbar">
         <div class="reg-tablist" role="tablist" aria-label="Types of regression">
           <button class="reg-tab" role="tab" type="button" id="tab-linear" aria-controls="panel-linear" aria-selected="true">Linear</button>
-          <button class="reg-tab" role="tab" type="button" id="tab-multiple" aria-controls="panel-multiple" aria-selected="false" tabindex="-1"><span class="reg-tab-dot" aria-hidden="true"></span>Multiple linear</button>
-          <button class="reg-tab" role="tab" type="button" id="tab-polynomial" aria-controls="panel-polynomial" aria-selected="false" tabindex="-1"><span class="reg-tab-dot" aria-hidden="true"></span>Polynomial</button>
-          <button class="reg-tab" role="tab" type="button" id="tab-regularised" aria-controls="panel-regularised" aria-selected="false" tabindex="-1"><span class="reg-tab-dot" aria-hidden="true"></span>Ridge and Lasso</button>
-          <button class="reg-tab" role="tab" type="button" id="tab-logistic" aria-controls="panel-logistic" aria-selected="false" tabindex="-1"><span class="reg-tab-dot" aria-hidden="true"></span>Logistic</button>
+          <button class="reg-tab" role="tab" type="button" id="tab-multiple" aria-controls="panel-multiple" aria-selected="false" tabindex="-1">Multiple linear</button>
+          <button class="reg-tab" role="tab" type="button" id="tab-polynomial" aria-controls="panel-polynomial" aria-selected="false" tabindex="-1">Polynomial</button>
+          <button class="reg-tab" role="tab" type="button" id="tab-regularised" aria-controls="panel-regularised" aria-selected="false" tabindex="-1">Ridge and Lasso</button>
+          <button class="reg-tab" role="tab" type="button" id="tab-logistic" aria-controls="panel-logistic" aria-selected="false" tabindex="-1">Logistic</button>
         </div>
       </div>
 
@@ -235,46 +254,79 @@
       </div>
 
       <div class="reg-panel" role="tabpanel" id="panel-multiple" aria-labelledby="tab-multiple" tabindex="0" hidden>
-        <div class="reg-panel-head"><h3>Multiple linear</h3><span class="post-tag-upcoming">upcoming</span></div>
+        <div class="reg-panel-head"><h3>Multiple linear</h3></div>
         <p class="reg-lede">Several features predict one target, so the line becomes a plane or a higher-dimensional surface.</p>
         <div class="reg-formula"><code>ŷ = b + m<sub>1</sub>x<sub>1</sub> + m<sub>2</sub>x<sub>2</sub> + … + m<sub>n</sub>x<sub>n</sub></code></div>
+        <div class="reg-live" id="w-multi"></div>
+        <div class="article-body flush reg-intro reg-after">
+          <div class="section-head"><span class="section-label">what you just did</span></div>
+          <p>Each dot is one row of data. Its horizontal position is what your model predicted from <em>x₁</em> and <em>x₂</em> together, and its vertical position is the real value. The distance to the dashed diagonal is the <strong>residual</strong>, the same error you saw on the straight line.</p>
+          <p>Fitting with <em>x₁</em> only leaves the part of <em>y</em> that <em>x₂</em> drives unexplained, so the errors fan out and R² drops. Fitting with both lets least squares choose every weight and the intercept at once. Each weight reads as the change in the prediction for one unit of that feature, with the other held fixed.</p>
+          <p>Adding a feature can never raise the error on the data you trained on, so a better training score alone does not prove the feature is useful. That is the question the next tabs deal with.</p>
+        </div>
       </div>
 
       <div class="reg-panel" role="tabpanel" id="panel-polynomial" aria-labelledby="tab-polynomial" tabindex="0" hidden>
-        <div class="reg-panel-head"><h3>Polynomial</h3><span class="post-tag-upcoming">upcoming</span></div>
+        <div class="reg-panel-head"><h3>Polynomial</h3></div>
         <p class="reg-lede">Adds powers of x so the model can bend. Useful for curves, and the easiest way to see overfitting.</p>
         <div class="reg-formula"><code>ŷ = b + m<sub>1</sub>x + m<sub>2</sub>x<sup>2</sup> + m<sub>3</sub>x<sup>3</sup> + …</code></div>
+        <div class="reg-live" id="w-poly"></div>
+        <div class="article-body flush reg-intro reg-after">
+          <div class="section-head"><span class="section-label">what you just did</span></div>
+          <p>Raising the degree adds powers of <em>x</em> (<em>x</em>², <em>x</em>³ and so on), each with its own coefficient, so the curve can bend. It is still linear regression, because the model is linear in its coefficients and only the inputs have been transformed.</p>
+          <p>Watch the two errors. <strong>Train error</strong> only goes down as the degree rises, because a more flexible curve can always get closer to the filled dots. <strong>Test error</strong> falls and then turns back up. Too low a degree is <strong>underfitting</strong>, too high is <strong>overfitting</strong>: the curve chases noise that will not repeat. The verdict compares your degree with the best one for this data.</p>
+          <p>More noise makes high degrees overfit sooner, and more training points make them safer. Try adding points by clicking, then raise the degree again.</p>
+        </div>
       </div>
 
       <div class="reg-panel" role="tabpanel" id="panel-regularised" aria-labelledby="tab-regularised" tabindex="0" hidden>
-        <div class="reg-panel-head"><h3>Ridge and Lasso</h3><span class="post-tag-upcoming">upcoming</span></div>
+        <div class="reg-panel-head"><h3>Ridge and Lasso</h3></div>
         <p class="reg-lede">Penalise large coefficients to keep a model from chasing noise. Lasso can also drop features entirely.</p>
         <div class="reg-formula"><code>Ridge: MSE + λ·Σ m<sup>2</sup></code><code>Lasso: MSE + λ·Σ |m|</code></div>
+        <div class="reg-live" id="w-ridge"></div>
+        <div class="article-body flush reg-intro reg-after">
+          <div class="section-head"><span class="section-label">what you just did</span></div>
+          <p>Ordinary least squares only minimises error. <strong>Ridge</strong> adds a penalty of λ times the sum of the squared coefficients, and <strong>Lasso</strong> adds λ times the sum of their absolute values. The model now pays for large coefficients, so a bigger λ pulls every line toward zero.</p>
+          <p>The two penalties behave differently. Ridge shrinks every coefficient smoothly and never reaches exactly zero. Lasso can set coefficients to exactly zero, which removes those features from the model. That is why it is used for <strong>feature selection</strong>, and why the non-zero count drops as you raise λ.</p>
+          <p>Check the test error as you move λ. Near zero the fit is close to ordinary least squares and can chase noise. A moderate λ often does better on unseen data. Too large and every coefficient is crushed and the model underfits. The features are standardised here so one λ treats them fairly, and in practice the best λ is usually chosen by cross-validation.</p>
+        </div>
       </div>
 
       <div class="reg-panel" role="tabpanel" id="panel-logistic" aria-labelledby="tab-logistic" tabindex="0" hidden>
-        <div class="reg-panel-head"><h3>Logistic</h3><span class="post-tag-upcoming">upcoming</span></div>
+        <div class="reg-panel-head"><h3>Logistic</h3></div>
         <p class="reg-lede">Despite the name, it predicts probabilities and is used for classification. It shares the same linear core.</p>
         <div class="reg-formula"><code>p = 1 / (1 + e<sup>−(m·x + b)</sup>)</code></div>
+        <div class="reg-live" id="w-logit"></div>
+        <div class="article-body flush reg-intro reg-after">
+          <div class="section-head"><span class="section-label">what you just did</span></div>
+          <p>The model computes a straight-line score, <em>m·x + b</em>, and passes it through the <strong>sigmoid</strong> to get a probability between 0 and 1. The steepness <em>m</em> sets how sharply the curve switches from no to yes, and the intercept <em>b</em> slides it left or right. The curve crosses 0.5 at <em>x</em> = −<em>b</em>/<em>m</em>, which is the <strong>decision boundary</strong>.</p>
+          <p>Each orange stick is the gap between the predicted probability and what actually happened. The score for this is <strong>log loss</strong>, which punishes a confident wrong answer far more than a hesitant one. Unlike a straight line there is no closed-form answer, so the best fit is found by improving the guess repeatedly, which is what snap to best fit does.</p>
+          <p><strong>Accuracy</strong> only checks which side of 0.5 each point falls on and ignores confidence. Two curves can have the same accuracy and very different log loss, so log loss is what training optimises.</p>
+        </div>
       </div>
     </div>
   </section>
 </main>
 
+
 <footer>
   <div class="footer-inner">
     <div>
-      <div class="footer-name">Vishwa Vijaysheel</div>
-      <div class="footer-role">Data &amp; Analytics</div>
+      <p class="footer-name">Vishwa Vijaysheel</p>
+      <p class="footer-role">Data Analyst · Brisbane, QLD</p>
+      <div class="footer-contacts">
+        <a href="https://www.linkedin.com/in/vishwavijaysheel/" class="footer-pill" aria-label="LinkedIn"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a>
+        <a href="https://github.com/dashboard" class="footer-pill" aria-label="GitHub"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg></a>
+        <a href="mailto:vishwa7509@outlook.com" class="footer-pill" aria-label="Email"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg></a>
+      </div>
     </div>
     <div class="footer-right">
-      <div class="footer-copy">© 2026</div>
+      <p class="footer-copy">© 2026 Vishwa Vijaysheel</p>
+      <p class="footer-made">Built with intent.</p>
     </div>
   </div>
   <hr class="footer-divider">
-  <div class="footer-bottom">
-    <div class="footer-nav"><a href="index.html">Home</a><a href="dashboards.html">Dashboards</a><a href="blog.html">Blog</a></div>
-  </div>
+  
 </footer>
 
 <script src="assets/js/script.js" defer></script>
@@ -411,6 +463,243 @@
       select(next, true);
     });
   });
+})();
+</script>
+<script>
+(function () {
+  const NS = 'http://www.w3.org/2000/svg', W = 640, H = 420, L = 44, R = 16, T = 16, B = 36;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), sum = (a, f) => a.reduce((s, v, i) => s + f(v, i), 0);
+  const sg = v => (v < 0 ? '− ' : '+ ') + Math.abs(v).toFixed(2);
+  const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+  const mulberry32 = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const gauss = r => Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.cos(6.2832 * r());
+  const seed = () => Math.random() * 1e9 | 0;
+
+  // Gaussian elimination, and least squares with an optional ridge penalty on the diagonal.
+  function solve(A, b) {
+    const n = b.length; A = A.map((r, i) => [...r, b[i]]);
+    for (let i = 0; i < n; i++) {
+      let p = i; for (let r = i + 1; r < n; r++) if (Math.abs(A[r][i]) > Math.abs(A[p][i])) p = r;
+      [A[i], A[p]] = [A[p], A[i]];
+      for (let r = i + 1; r < n; r++) { const f = A[r][i] / A[i][i]; for (let c = i; c <= n; c++) A[r][c] -= f * A[i][c]; }
+    }
+    const x = Array(n);
+    for (let i = n - 1; i >= 0; i--) { let v = A[i][n]; for (let c = i + 1; c < n; c++) v -= A[i][c] * x[c]; x[i] = v / A[i][i]; }
+    return x;
+  }
+  const lsq = (X, y, lam = 0) => { const n = X[0].length; return solve(Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => sum(X, r => r[i] * r[j]) + (i === j ? lam + 1e-9 : 0))), Array.from({ length: n }, (_, i) => sum(X, (r, k) => r[i] * y[k]))); };
+  const tween = (from, to, apply) => {
+    const t0 = performance.now();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return apply(to);
+    (function s(t) { const k = Math.min(1, (t - t0) / 450), e = 1 - (1 - k) ** 3; apply(from.map((a, i) => a + (to[i] - a) * e)); if (k < 1) requestAnimationFrame(s); })(t0);
+  };
+
+  // Builds one plot card (same look as the linear one) and returns small helpers for it.
+  let uid = 0;
+  function build(root, o) {
+    const k = 'w' + (++uid);
+    root.innerHTML = `<div class="plot-card"><div class="plot-bar"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-title">${o.title}</span><span class="plot-hint">${o.hint}</span></div><svg class="mp" viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.aria}"></svg><div class="plot-readout">${o.note}</div><div class="plot-controls">${o.ctl.map(c => `<div class="ctl"><label for="${k}${c[0]}">${c[1]} <output id="${k}${c[0]}o"></output></label><input type="range" id="${k}${c[0]}" min="${c[2]}" max="${c[3]}" step="${c[4]}"></div>`).join('')}<div class="plot-actions">${o.btn.map(b => `<button class="plot-btn${b[2] === 1 ? ' primary' : ''}" id="${k}${b[0]}" type="button"${b[2] > 1 ? ` aria-pressed="${b[2] === 3}"` : ''}>${b[1]}</button>`).join('')}</div></div></div><dl class="blog-head-stats plot-stats">${o.stats.map((s, i) => `<div class="blog-head-stat"><dt>${s}</dt><dd id="${k}s${i}"${i === 0 && o.eq ? ' class="eq"' : ''}>—</dd></div>`).join('')}</dl>`;
+    const g = id => document.getElementById(k + id), svg = root.querySelector('svg');
+    return {
+      svg, stat: (i, v) => { g('s' + i).textContent = v; },
+      set: (id, v, t) => { g(id).value = v; g(id + 'o').textContent = t; },
+      on: (id, ev, f) => g(id).addEventListener(ev, f), press: (id, v) => g(id).setAttribute('aria-pressed', v),
+      path: (cls, pts) => el('polyline', { class: cls, points: pts.join(' ') }, svg),
+      clicks(add, rem) {
+        svg.addEventListener('pointerdown', ev => {
+          const r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * W, y = (ev.clientY - r.top) / r.height * H;
+          if (x >= L && x <= W - R && y >= T && y <= H - B && !ev.target.closest('.pt')) add(x, y);
+        });
+        svg.addEventListener('dblclick', ev => { const t = ev.target.closest('.pt'); if (t && t.dataset.i !== undefined) rem(+t.dataset.i); });
+      },
+      frame(r, xt, yt, o = {}) {
+        svg.replaceChildren();
+        const X = v => L + (v - r[0]) / (r[1] - r[0]) * (W - L - R), Y = v => H - B - (v - r[2]) / (r[3] - r[2]) * (H - T - B);
+        xt.forEach(v => { el('line', { class: 'g', x1: X(v), y1: T, x2: X(v), y2: H - B }, svg); el('text', { x: X(v), y: H - B + 18, 'text-anchor': 'middle' }, svg).textContent = o.xf ? o.xf(v) : v; });
+        yt.forEach(v => { el('line', { class: 'g', x1: L, y1: Y(v), x2: W - R, y2: Y(v) }, svg); el('text', { x: L - 8, y: Y(v) + 4, 'text-anchor': 'end' }, svg).textContent = v; });
+        el('line', { class: 'axis', x1: L, y1: H - B, x2: W - R, y2: H - B }, svg); el('line', { class: 'axis', x1: L, y1: T, x2: L, y2: H - B }, svg);
+        if (o.xl) el('text', { x: W - R, y: H - 4, 'text-anchor': 'end' }, svg).textContent = o.xl;
+        if (o.yl) el('text', { x: L + 8, y: T + 12 }, svg).textContent = o.yl;
+        return { X, Y, cx: v => clamp(X(v), L, W - R), cy: v => clamp(Y(v), T, H - B) };
+      }
+    };
+  }
+
+  /* ---------- Multiple linear: predicted vs actual ---------- */
+  (function () {
+    const w = build(document.getElementById('w-multi'), {
+      title: 'multiple-regression.plot', hint: 'drag the sliders', eq: 1,
+      aria: 'Predicted versus actual values for a model with two features',
+      note: 'Each dot is one row of data. A perfect model puts every dot on the dashed diagonal, and the orange sticks are its errors. Try fitting with x₁ only, then add x₂.',
+      ctl: [['a', 'weight on x₁ (m₁)', -2, 2, .01], ['c', 'weight on x₂ (m₂)', -2, 2, .01], ['b', 'intercept (b)', -5, 10, .01]],
+      btn: [['both', 'Best fit with x₁ and x₂', 1], ['one', 'Best fit with x₁ only', 0], ['rand', 'New data', 0], ['reset', 'Reset', 0]],
+      stats: ['your model', 'your error (MSE)', 'best possible MSE', 'R² of your model']
+    });
+    const gen = s => { const r = mulberry32(s); return Array.from({ length: 40 }, () => { const a = r() * 10, c = r() * 10; return { a, c, y: clamp(a + 0.8 * c + 1 + gauss(r) * 1.2, 0, 20) }; }); };
+    let d = gen(7), m = [1, 0, 3];
+    const pred = (q, p) => q[0] * p.a + q[1] * p.c + q[2];
+    const mse = q => sum(d, p => (p.y - pred(q, p)) ** 2) / d.length;
+    const fit = both => { const c = lsq(d.map(p => both ? [1, p.a, p.c] : [1, p.a]), d.map(p => p.y)); return [c[1], both ? c[2] : 0, c[0]]; };
+    function draw() {
+      const f = w.frame([0, 20, 0, 20], [0, 5, 10, 15, 20], [0, 5, 10, 15, 20], { xl: 'predicted ŷ →', yl: 'actual y' });
+      el('line', { class: 'bf', x1: f.X(0), y1: f.Y(0), x2: f.X(20), y2: f.Y(20) }, w.svg);
+      d.forEach(p => { const q = pred(m, p); el('line', { class: 'res', x1: f.cx(q), y1: f.cy(p.y), x2: f.cx(q), y2: f.cy(q) }, w.svg); });
+      d.forEach(p => el('circle', { class: 'pt', cx: f.cx(pred(m, p)), cy: f.cy(p.y), r: 5.5 }, w.svg));
+      const e = mse(m), my = sum(d, p => p.y) / d.length, tot = sum(d, p => (p.y - my) ** 2) / d.length;
+      w.set('a', m[0], m[0].toFixed(2)); w.set('c', m[1], m[1].toFixed(2)); w.set('b', m[2], m[2].toFixed(2));
+      w.stat(0, 'ŷ = ' + m[0].toFixed(2) + 'x₁ ' + sg(m[1]) + 'x₂ ' + sg(m[2]));
+      w.stat(1, e.toFixed(2)); w.stat(2, mse(fit(true)).toFixed(2)); w.stat(3, (1 - e / tot).toFixed(2));
+    }
+    const go = q => tween(m.slice(), q, v => { m = v; draw(); });
+    ['a', 'c', 'b'].forEach((id, i) => w.on(id, 'input', e => { m[i] = +e.target.value; draw(); }));
+    w.on('both', 'click', () => go(fit(true))); w.on('one', 'click', () => go(fit(false)));
+    w.on('rand', 'click', () => { d = gen(seed()); draw(); });
+    w.on('reset', 'click', () => { d = gen(7); m = [1, 0, 3]; draw(); });
+    draw();
+  })();
+
+  /* ---------- Polynomial: degree vs overfitting ---------- */
+  (function () {
+    const w = build(document.getElementById('w-poly'), {
+      title: 'polynomial.plot', hint: 'click to add · double-click to remove',
+      aria: 'Scatter plot with a polynomial curve of adjustable degree',
+      note: 'Filled dots train the model. Hollow dots are test data it never sees, so they show whether the curve generalises. Raise the degree until the test error turns around.',
+      ctl: [['d', 'degree', 1, 10, 1], ['n', 'noise (σ)', 0.2, 2, 0.1]],
+      btn: [['test', 'Show test points', 3], ['truth', 'Show true curve', 2], ['rand', 'New data', 0], ['reset', 'Reset', 0]],
+      stats: ['degree', 'train error (MSE)', 'test error (MSE)', 'verdict']
+    });
+    const f0 = x => 5 + 2.8 * Math.sin(0.65 * x);
+    let tr, te, deg = 3, nz = 0.8, showTest = true, showTrue = false;
+    const gen = s => {
+      const r = mulberry32(s);
+      tr = Array.from({ length: 14 }, (_, i) => { const x = (i + r() * 0.8) * 10 / 14; return { x, b: f0(x), z: gauss(r) }; });
+      te = Array.from({ length: 30 }, () => { const x = r() * 10; return { x, b: f0(x), z: gauss(r) }; });
+    };
+    const yv = p => p.b + p.z * nz, u = x => (x - 5) / 5;
+    const fitD = k => lsq(tr.map(p => Array.from({ length: k + 1 }, (_, j) => u(p.x) ** j)), tr.map(yv));
+    const ev = (c, x) => sum(c, (v, j) => v * u(x) ** j), mse = (c, S) => sum(S, p => (yv(p) - ev(c, p.x)) ** 2) / S.length;
+    function draw() {
+      const cs = Array.from({ length: 10 }, (_, i) => fitD(i + 1)), tm = cs.map(c => mse(c, te)), bi = tm.indexOf(Math.min(...tm)) + 1, c = cs[deg - 1];
+      const f = w.frame([0, 10, -2, 12], [0, 2, 4, 6, 8, 10], [0, 2, 4, 6, 8, 10]);
+      const curve = fn => Array.from({ length: 101 }, (_, i) => [f.X(i / 10), f.cy(fn(i / 10))]);
+      if (showTrue) w.path('bf', curve(f0));
+      w.path('ul', curve(x => ev(c, x)));
+      if (showTest) te.forEach(p => el('circle', { class: 'pt hol', cx: f.X(p.x), cy: f.cy(yv(p)), r: 5 }, w.svg));
+      tr.forEach((p, i) => el('circle', { class: 'pt', 'data-i': i, cx: f.X(p.x), cy: f.cy(yv(p)), r: 6.5 }, w.svg));
+      w.set('d', deg, deg); w.set('n', nz, nz.toFixed(1)); w.press('test', showTest); w.press('truth', showTrue);
+      w.stat(0, deg); w.stat(1, mse(c, tr).toFixed(2)); w.stat(2, tm[deg - 1].toFixed(2));
+      w.stat(3, tm[deg - 1] <= tm[bi - 1] * 1.15 ? 'about right' : deg < bi ? 'underfitting' : 'overfitting');
+    }
+    w.on('d', 'input', e => { deg = +e.target.value; draw(); });
+    w.on('n', 'input', e => { nz = +e.target.value; draw(); });
+    w.on('test', 'click', () => { showTest = !showTest; draw(); });
+    w.on('truth', 'click', () => { showTrue = !showTrue; draw(); });
+    w.on('rand', 'click', () => { gen(seed()); draw(); });
+    w.on('reset', 'click', () => { gen(3); deg = 3; nz = 0.8; draw(); });
+    w.clicks((px, py) => { if (tr.length < 40) { tr.push({ x: clamp((px - L) / (W - L - R) * 10, 0, 10), b: -2 + (H - B - py) / (H - T - B) * 14, z: 0 }); draw(); } },
+             i => { if (tr.length > 6) { tr.splice(i, 1); draw(); } });
+    gen(3); draw();
+  })();
+
+  /* ---------- Ridge and Lasso: coefficient paths ---------- */
+  (function () {
+    const P = 8, N = 50, TRUE = [3, -2, 1.5, 1, 0, 0, 0, 0], G = 60;
+    const w = build(document.getElementById('w-ridge'), {
+      title: 'ridge-lasso.plot', hint: 'drag λ · switch method',
+      aria: 'Coefficient paths as the penalty strength increases',
+      note: `Each line is one feature’s coefficient as the penalty λ grows. Orange lines are features that really matter, grey lines are noise. Watch which method pushes coefficients to exactly zero.`,
+      ctl: [['l', 'penalty strength (λ)', 0, 1, 0.005]],
+      btn: [['ridge', 'Ridge', 3], ['lasso', 'Lasso', 2], ['rand', 'New data', 0]],
+      stats: ['method', 'λ', 'non-zero coefficients', 'test error (MSE)']
+    });
+    const LAM = u => 0.01 * 1000 ** u;
+    let X, y, Xt, yt, paths, lasso = false, t = 0.45;
+    const ridgeFit = l => lsq(X, y, N * l);
+    function lassoFit(l, b0) {
+      const b = b0.slice();
+      for (let it = 0; it < 80; it++) for (let j = 0; j < P; j++) {
+        let rho = 0;
+        for (let i = 0; i < N; i++) { let r = y[i]; for (let k = 0; k < P; k++) if (k !== j) r -= X[i][k] * b[k]; rho += X[i][j] * r; }
+        rho /= N; b[j] = Math.sign(rho) * Math.max(0, Math.abs(rho) - l);
+      }
+      return b;
+    }
+    function gen(s) {
+      const r = mulberry32(s), M = N + 200, raw = Array.from({ length: M }, () => Array.from({ length: P }, () => gauss(r)));
+      const mu = [], sd = [];
+      for (let j = 0; j < P; j++) { mu[j] = sum(raw.slice(0, N), v => v[j]) / N; sd[j] = Math.sqrt(sum(raw.slice(0, N), v => (v[j] - mu[j]) ** 2) / N); }
+      const Z = raw.map(v => v.map((a, j) => (a - mu[j]) / sd[j])), Y = Z.map(v => sum(v, (a, j) => a * TRUE[j]) + gauss(r) * 2.5), ym = sum(Y.slice(0, N), v => v) / N;
+      X = Z.slice(0, N); Xt = Z.slice(N); y = Y.slice(0, N).map(v => v - ym); yt = Y.slice(N).map(v => v - ym);
+      const rp = [], lp = []; let b = Array(P).fill(0);
+      for (let i = G; i >= 0; i--) { const l = LAM(i / G); rp[i] = ridgeFit(l); b = lassoFit(l, b); lp[i] = b; }
+      paths = { ridge: rp, lasso: lp };
+    }
+    function draw() {
+      const l = LAM(t), b = lasso ? lassoFit(l, paths.lasso[Math.round(t * G)]) : ridgeFit(l), pa = lasso ? paths.lasso : paths.ridge;
+      const f = w.frame([-2, 1, -3, 4], [-2, -1, 0, 1], [-3, -2, -1, 0, 1, 2, 3, 4], { xf: v => +(10 ** v).toPrecision(1), xl: 'λ (log scale) →', yl: 'coefficient' });
+      el('line', { class: 'axis', x1: L, y1: f.Y(0), x2: W - R, y2: f.Y(0) }, w.svg);
+      for (let j = P - 1; j >= 0; j--) w.path(j < 4 ? 'ln' : 'nz', pa.map((v, i) => [f.X(-2 + 3 * i / G), f.cy(v[j])]));
+      el('line', { class: 'probe', x1: f.X(-2 + 3 * t), y1: T, x2: f.X(-2 + 3 * t), y2: H - B }, w.svg);
+      for (let j = P - 1; j >= 0; j--) el('circle', { class: 'pd' + (j < 4 ? '' : ' pn'), cx: f.X(-2 + 3 * t), cy: f.cy(b[j]), r: 4.5 }, w.svg);
+      w.set('l', t, l.toFixed(l < 1 ? 3 : 2)); w.press('ridge', !lasso); w.press('lasso', lasso);
+      w.stat(0, lasso ? 'Lasso' : 'Ridge'); w.stat(1, l.toFixed(l < 1 ? 3 : 2));
+      w.stat(2, b.filter(v => Math.abs(v) > 1e-6).length + ' of ' + P);
+      w.stat(3, (sum(Xt, (v, i) => (yt[i] - sum(v, (a, j) => a * b[j])) ** 2) / Xt.length).toFixed(2));
+    }
+    w.on('l', 'input', e => { t = +e.target.value; draw(); });
+    w.on('ridge', 'click', () => { lasso = false; draw(); }); w.on('lasso', 'click', () => { lasso = true; draw(); });
+    w.on('rand', 'click', () => { gen(seed()); draw(); });
+    gen(11); draw();
+  })();
+
+  /* ---------- Logistic: probability curve ---------- */
+  (function () {
+    const w = build(document.getElementById('w-logit'), {
+      title: 'logistic.plot', hint: 'click to add · double-click to remove', eq: 1,
+      aria: 'Yes and no outcomes with a fitted probability curve',
+      note: 'Each dot is a yes (1) or a no (0). The orange curve is the predicted probability and the sticks show how far it is from the truth. Where it crosses 0.5 is the decision boundary.',
+      ctl: [['m', 'steepness (m)', -3, 3, 0.01], ['b', 'intercept (b)', -20, 20, 0.01]],
+      btn: [['snap', 'Snap to best fit', 1], ['fit', 'Best-fit curve', 3], ['rand', 'New data', 0], ['reset', 'Reset', 0]],
+      stats: ['your curve', 'your log loss', 'best possible log loss', 'accuracy']
+    });
+    const sig = z => 1 / (1 + Math.exp(-z));
+    let pts, bf, m = 0.3, b = -1.5, showFit = true;
+    const gen = s => { const r = mulberry32(s); pts = Array.from({ length: 30 }, () => { const x = 0.4 + r() * 9.2; return { x, c: r() < sig(1.2 * (x - 5.5)) ? 1 : 0 }; }); refit(); };
+    const ll = (mm, bb) => sum(pts, p => { const q = clamp(sig(mm * p.x + bb), 1e-9, 1 - 1e-9); return -Math.log(p.c ? q : 1 - q); }) / pts.length;
+    function refit() {   // Newton's method on the log loss, with a tiny penalty to keep it stable
+      let mm = 0, bb = 0;
+      for (let it = 0; it < 30; it++) {
+        let g0 = 0, g1 = 0, h00 = 1e-3, h01 = 0, h11 = 1e-3;
+        pts.forEach(p => { const q = sig(mm * p.x + bb), e = q - p.c, s = q * (1 - q) + 1e-6; g0 += e * p.x; g1 += e; h00 += s * p.x * p.x; h01 += s * p.x; h11 += s; });
+        const det = h00 * h11 - h01 * h01;
+        mm = clamp(mm - (h11 * g0 - h01 * g1) / det, -3, 3); bb = clamp(bb - (h00 * g1 - h01 * g0) / det, -20, 20);
+      }
+      bf = [mm, bb];
+    }
+    function draw() {
+      const f = w.frame([0, 10, -0.1, 1.1], [0, 2, 4, 6, 8, 10], [0, 0.25, 0.5, 0.75, 1], { xl: 'x →', yl: 'probability of yes' });
+      const curve = (mm, bb) => Array.from({ length: 101 }, (_, i) => [f.X(i / 10), f.Y(sig(mm * i / 10 + bb))]);
+      if (showFit) w.path('bf', curve(bf[0], bf[1]));
+      if (Math.abs(m) > 1e-6 && -b / m >= 0 && -b / m <= 10) {
+        el('line', { class: 'probe', x1: f.X(-b / m), y1: T, x2: f.X(-b / m), y2: H - B }, w.svg);
+        el('text', { x: f.X(-b / m) + 5, y: T + 24 }, w.svg).textContent = 'boundary x = ' + (-b / m).toFixed(1);
+      }
+      pts.forEach(p => el('line', { class: 'res', x1: f.X(p.x), y1: f.Y(p.c), x2: f.X(p.x), y2: f.Y(sig(m * p.x + b)) }, w.svg));
+      w.path('ul', curve(m, b));
+      pts.forEach((p, i) => el('circle', { class: 'pt c' + p.c, 'data-i': i, cx: f.X(p.x), cy: f.Y(p.c), r: 6 }, w.svg));
+      w.set('m', m, m.toFixed(2)); w.set('b', b, b.toFixed(2)); w.press('fit', showFit);
+      w.stat(0, 'p = σ(' + m.toFixed(2) + 'x ' + sg(b) + ')'); w.stat(1, ll(m, b).toFixed(2)); w.stat(2, ll(bf[0], bf[1]).toFixed(2));
+      w.stat(3, Math.round(100 * sum(pts, p => (sig(m * p.x + b) >= 0.5) === (p.c === 1) ? 1 : 0) / pts.length) + '%');
+    }
+    w.on('m', 'input', e => { m = +e.target.value; draw(); }); w.on('b', 'input', e => { b = +e.target.value; draw(); });
+    w.on('snap', 'click', () => tween([m, b], bf, v => { m = v[0]; b = v[1]; draw(); }));
+    w.on('fit', 'click', () => { showFit = !showFit; draw(); });
+    w.on('rand', 'click', () => { gen(seed()); draw(); });
+    w.on('reset', 'click', () => { gen(5); m = 0.3; b = -1.5; draw(); });
+    w.clicks((px, py) => { if (pts.length < 60) { pts.push({ x: clamp((px - L) / (W - L - R) * 10, 0, 10), c: -0.1 + (H - B - py) / (H - T - B) * 1.2 > 0.5 ? 1 : 0 }); refit(); draw(); } },
+             i => { if (pts.length > 6) { pts.splice(i, 1); refit(); draw(); } });
+    gen(5); draw();
+  })();
 })();
 </script>
 </body>
