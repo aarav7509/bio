@@ -627,7 +627,8 @@ renderSkills();
 
 /* ── Location map: circular popup, real map, zooms in to Brisbane ─────
    Leaflet is loaded lazily on first click, so it costs nothing until used.
-   Tiles: CARTO basemaps (OpenStreetMap data), light/dark to match the theme. */
+   Tiles: standard OpenStreetMap. It has no dark style, so dark mode inverts
+   the tile pane with a CSS filter (see style.css). */
 (function () {
   const btn = document.querySelector('.nav-map-btn');
   if (!btn) return;
@@ -636,10 +637,10 @@ renderSkills();
   const START = { lat: -25, lng: 134, zoom: 3 };            // wide view of Australia, then fly in
   const LEAFLET_CSS = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';
   const LEAFLET_JS  = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
-  const tileUrl = (style) => `https://{s}.basemaps.cartocdn.com/${style}/{z}/{x}/{y}{r}.png`;
+  const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  let pop, mapEl, closeBtn, map, tiles = {}, loading, flyTimer, lastFocus;
+  let pop, mapEl, closeBtn, map, loading, flyTimer, lastFocus;
 
   function loadLeaflet() {
     if (window.L) return Promise.resolve();
@@ -673,7 +674,7 @@ renderSkills();
         </button>
         <div class="map-pop-circle"><div class="map-pop-map"></div></div>
         <p class="map-pop-cap">${PLACE.name}
-          <small>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors · © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a></small>
+          <small>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</small>
         </p>
       </div>`;
     document.body.appendChild(pop);
@@ -692,25 +693,15 @@ renderSkills();
     });
   }
 
-  function setTiles(dark) {
-    if (!map) return;
-    const want = dark ? tiles.dark : tiles.light, other = dark ? tiles.light : tiles.dark;
-    if (map.hasLayer(other)) map.removeLayer(other);
-    if (!map.hasLayer(want)) want.addTo(map);
-  }
-
   function showMap() {
     if (!map) {
       map = L.map(mapEl, { zoomControl: false, attributionControl: false, worldCopyJump: true, minZoom: 2 });
-      const opts = { subdomains: 'abcd', maxZoom: 19 };
-      tiles.light = L.tileLayer(tileUrl('light_all'), opts);
-      tiles.dark  = L.tileLayer(tileUrl('dark_all'), opts);
+      L.tileLayer(TILES, { maxZoom: 19 }).addTo(map);
       L.marker([PLACE.lat, PLACE.lng], {
         interactive: false, keyboard: false,
         icon: L.divIcon({ className: 'map-pin-wrap', html: '<span class="map-pin"></span>', iconSize: [16, 16], iconAnchor: [8, 8] })
       }).addTo(map);
     }
-    setTiles(document.body.classList.contains('dark'));
     map.invalidateSize(false);
     map.setView([START.lat, START.lng], START.zoom, { animate: false });
     clearTimeout(flyTimer);
@@ -744,7 +735,4 @@ renderSkills();
 
   btn.addEventListener('click', () => (pop && pop.classList.contains('open') ? close() : open()));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
-  document.addEventListener('change', (e) => {               // theme toggled while the map is open
-    if (map && e.target && e.target.classList.contains('theme-checkbox')) setTiles(e.target.checked);
-  });
 })();
