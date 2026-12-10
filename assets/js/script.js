@@ -613,3 +613,14 @@ renderSkills();
     select(0, false);
   });
 })();
+
+/* ── Brand: collapse the name to a "VV" monogram after a few seconds ─── */
+(function () {
+  const root = document.documentElement;
+  if (!document.querySelector('.nav-brand')) return;
+  if (root.classList.contains('brand-mono')) return;     // already collapsed earlier this session
+  setTimeout(() => {
+    root.classList.add('brand-mono');
+    try { sessionStorage.setItem('brandMono', '1'); } catch (_) { /* storage blocked: fine */ }
+  }, 3500);
+})();

@@ -7,7 +7,7 @@
 <meta name="description" content="Why the data organisations already hold is their most valuable but overlooked asset, and what it takes to turn it into decisions." />
 <link rel="stylesheet" href="assets/css/style.css" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
-<script>if(localStorage.getItem('theme')==='dark'){document.documentElement.classList.add('dark-pre');}</script>
+<script>if(localStorage.getItem('theme')==='dark'){document.documentElement.classList.add('dark-pre');}try{if(sessionStorage.getItem('brandMono'))document.documentElement.classList.add('brand-mono');}catch(e){}</script>
 <style>.dark-pre body{background:#0a0a0b;color:#f4f4f1;}</style>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 </head>
@@ -18,16 +18,16 @@
 <header>
   <nav>
     
-    <a class="nav-brand" href="index.html">
-      <span class="nav-brand-name">Vishwa Vijaysheel</span>
-      <span class="nav-brand-sub">data &amp; analytics</span>
+     <a class="nav-brand" href="index.html" aria-label="Vishwa Vijaysheel, data and analytics — home">
+      <span class="nav-brand-name" aria-hidden="true"><span class="vv">V</span><span class="rest r1">ishwa </span><span class="vv vv2">V</span><span class="rest r2">ijaysheel</span></span>
+      <span class="nav-brand-sub" aria-hidden="true">data &amp; analytics</span>
     </a>
+
     <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
       <span></span><span></span><span></span>
     </button>
     <div class="nav-menu">
      <ul>
-  <li><a href="index.html">Home</a></li>
   <li class="has-dropdown">
     <button class="nav-dd-toggle" type="button" aria-haspopup="true" aria-expanded="false">
       Projects
@@ -50,13 +50,12 @@
     <summary class="nav-dd-label">Pattern Lab</summary>
     <a href="linear-regression.html">
       Regression
-            <span>One dragged point at a time</span>
-
-      </a>
-      <div class="nav-dd-soon">
-    Classification <small class="post-tag post-tag-upcoming" style="margin-left:0.5em;">Upcoming</small>
-    <span>Sorting the world into boxes, one boundary at a time</span>
-  </div>
+      <span>One dragged point at a time</span>
+    </a>
+    <div class="nav-dd-soon">
+      Classification <small class="post-tag post-tag-upcoming" style="margin-left:0.5em;">Upcoming</small>
+      <span>Sorting the world into boxes, one boundary at a time</span>
+    </div>
   </details>
   <details class="nav-dd-group">
     <summary class="nav-dd-label">Visualisations</summary>
