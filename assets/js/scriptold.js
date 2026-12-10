@@ -613,3 +613,138 @@ renderSkills();
     select(0, false);
   });
 })();
+
+/* ── Brand: collapse the name to a "VV" monogram after a few seconds ─── */
+(function () {
+  const root = document.documentElement;
+  if (!document.querySelector('.nav-brand')) return;
+  if (root.classList.contains('brand-mono')) return;     // already collapsed earlier this session
+  setTimeout(() => {
+    root.classList.add('brand-mono');
+    try { sessionStorage.setItem('brandMono', '1'); } catch (_) { /* storage blocked: fine */ }
+  }, 3500);
+})();
+
+/* ── Location map: circular popup, real map, zooms in to Brisbane ─────
+   Leaflet is loaded lazily on first click, so it costs nothing until used.
+   Tiles: CARTO basemaps (OpenStreetMap data), light/dark to match the theme. */
+(function () {
+  const btn = document.querySelector('.nav-map-btn');
+  if (!btn) return;
+
+  const PLACE = { name: 'Brisbane, QLD', lat: -27.4698, lng: 153.0251, zoom: 13 };
+  const START = { lat: -25, lng: 134, zoom: 3 };            // wide view of Australia, then fly in
+  const LEAFLET_CSS = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';
+  const LEAFLET_JS  = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
+  const tileUrl = (style) => `https://{s}.basemaps.cartocdn.com/${style}/{z}/{x}/{y}{r}.png`;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let pop, mapEl, closeBtn, map, tiles = {}, loading, flyTimer, lastFocus;
+
+  function loadLeaflet() {
+    if (window.L) return Promise.resolve();
+    if (loading) return loading;
+    const css = new Promise((res, rej) => {
+      const l = document.createElement('link');
+      l.rel = 'stylesheet'; l.href = LEAFLET_CSS; l.onload = res; l.onerror = rej;
+      document.head.appendChild(l);
+    });
+    const js = new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = LEAFLET_JS; s.onload = res; s.onerror = rej;
+      document.head.appendChild(s);
+    });
+    loading = Promise.all([css, js]).catch((err) => { loading = null; throw err; });
+    return loading;
+  }
+
+  function build() {
+    if (pop) return;
+    pop = document.createElement('div');
+    pop.className = 'map-pop';
+    pop.setAttribute('role', 'dialog');
+    pop.setAttribute('aria-modal', 'true');
+    pop.setAttribute('aria-label', 'Map showing ' + PLACE.name);
+    pop.innerHTML = `
+      <div class="map-pop-backdrop"></div>
+      <div class="map-pop-card">
+        <button type="button" class="map-pop-close" aria-label="Close map">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+        <div class="map-pop-circle"><div class="map-pop-map"></div></div>
+        <p class="map-pop-cap">${PLACE.name}
+          <small>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors · © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a></small>
+        </p>
+      </div>`;
+    document.body.appendChild(pop);
+    mapEl = pop.querySelector('.map-pop-map');
+    closeBtn = pop.querySelector('.map-pop-close');
+
+    closeBtn.addEventListener('click', close);
+    pop.addEventListener('click', (e) => { if (e.target.classList.contains('map-pop-backdrop') || e.target === pop) close(); });
+    pop.addEventListener('keydown', (e) => {                  // keep Tab inside the dialog
+      if (e.key !== 'Tab') return;
+      const f = [...pop.querySelectorAll('button, a[href], [tabindex="0"]')].filter(el => el.offsetParent !== null);
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+  }
+
+  function setTiles(dark) {
+    if (!map) return;
+    const want = dark ? tiles.dark : tiles.light, other = dark ? tiles.light : tiles.dark;
+    if (map.hasLayer(other)) map.removeLayer(other);
+    if (!map.hasLayer(want)) want.addTo(map);
+  }
+
+  function showMap() {
+    if (!map) {
+      map = L.map(mapEl, { zoomControl: false, attributionControl: false, worldCopyJump: true, minZoom: 2 });
+      const opts = { subdomains: 'abcd', maxZoom: 19 };
+      tiles.light = L.tileLayer(tileUrl('light_all'), opts);
+      tiles.dark  = L.tileLayer(tileUrl('dark_all'), opts);
+      L.marker([PLACE.lat, PLACE.lng], {
+        interactive: false, keyboard: false,
+        icon: L.divIcon({ className: 'map-pin-wrap', html: '<span class="map-pin"></span>', iconSize: [16, 16], iconAnchor: [8, 8] })
+      }).addTo(map);
+    }
+    setTiles(document.body.classList.contains('dark'));
+    map.invalidateSize(false);
+    map.setView([START.lat, START.lng], START.zoom, { animate: false });
+    clearTimeout(flyTimer);
+    if (reduce) { map.setView([PLACE.lat, PLACE.lng], PLACE.zoom, { animate: false }); return; }
+    flyTimer = setTimeout(() => map.flyTo([PLACE.lat, PLACE.lng], PLACE.zoom, { duration: 2.6, easeLinearity: 0.2 }), 500);
+  }
+
+  function showFallback() {
+    mapEl.innerHTML = `<a class="map-pop-fallback" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${PLACE.lat}&mlon=${PLACE.lng}#map=${PLACE.zoom}/${PLACE.lat}/${PLACE.lng}">Couldn’t load the map. Open ${PLACE.name} in OpenStreetMap</a>`;
+  }
+
+  function open() {
+    build();
+    lastFocus = document.activeElement;
+    pop.classList.add('open');
+    document.documentElement.classList.add('map-open');
+    btn.setAttribute('aria-expanded', 'true');
+    closeBtn.focus({ preventScroll: true });
+    loadLeaflet().then(() => { if (pop.classList.contains('open')) showMap(); }).catch(showFallback);
+  }
+
+  function close() {
+    if (!pop || !pop.classList.contains('open')) return;
+    pop.classList.remove('open');
+    document.documentElement.classList.remove('map-open');
+    btn.setAttribute('aria-expanded', 'false');
+    clearTimeout(flyTimer);
+    if (map) map.stop();
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  }
+
+  btn.addEventListener('click', () => (pop && pop.classList.contains('open') ? close() : open()));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  document.addEventListener('change', (e) => {               // theme toggled while the map is open
+    if (map && e.target && e.target.classList.contains('theme-checkbox')) setTiles(e.target.checked);
+  });
+})();

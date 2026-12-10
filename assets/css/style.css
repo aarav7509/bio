@@ -1029,6 +1029,8 @@ html.map-open { overflow: hidden; }
 }
 .map-pop-map { position: absolute; inset: 0; }
 .map-pop .leaflet-container { width: 100%; height: 100%; background: var(--bg-raise); font: inherit; outline: none; }
+/* OpenStreetMap has no dark style: invert the tiles (not the pin) in dark mode */
+body.dark .map-pop .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.92) contrast(.9); }
 
 .map-pop-close {
   position: absolute; top: 0; right: 0; pointer-events: auto;
