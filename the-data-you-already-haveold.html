@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Data You Already Have — Vishwa Vijaysheel</title>
+<meta name="description" content="Why the data organisations already hold is their most valuable but overlooked asset, and what it takes to turn it into decisions." />
+<link rel="stylesheet" href="assets/css/style.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<script>if(localStorage.getItem('theme')==='dark'){document.documentElement.classList.add('dark-pre');}</script>
+<style>.dark-pre body{background:#0a0a0b;color:#f4f4f1;}</style>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body data-article-key="the-data-you-already-have">
+<canvas id="bgCanvas"></canvas>
+
+
+<header>
+  <nav>
+    
+    <a class="nav-brand" href="index.html" aria-label="Vishwa Vijaysheel, data and analytics — home">
+      <span class="nav-brand-name" aria-hidden="true"><span class="vv">V</span><span class="rest r1">ishwa </span><span class="vv vv2">V</span><span class="rest r2">ijaysheel</span></span>
+      <span class="nav-brand-sub" aria-hidden="true">data &amp; analytics</span>
+    </a>
+    <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-menu">
+     <ul>
+  <li class="has-dropdown">
+    <button class="nav-dd-toggle" type="button" aria-haspopup="true" aria-expanded="false">
+      Projects
+      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+   <div class="nav-dd">
+  <details class="nav-dd-group">
+    <summary class="nav-dd-label">Open data</summary>
+    <a href="parking-guide.html">
+      Brisbane parking meter guide
+      <span>Map, rules and cost estimates</span>
+    </a>
+    <a href="stormwater-guide.html">
+      Stormwater manhole explorer
+      <span>Map and data completeness</span>
+    </a>
+  </details>
+
+  <details class="nav-dd-group">
+    <summary class="nav-dd-label">Pattern Lab</summary>
+    <a href="linear-regression.html">
+      Regression
+      <span>One dragged point at a time</span>
+    </a>
+    <div class="nav-dd-soon">
+      Classification <small class="post-tag post-tag-upcoming" style="margin-left:0.5em;">Upcoming</small>
+      <span>Sorting the world into boxes, one boundary at a time</span>
+    </div>
+  </details>
+  <details class="nav-dd-group">
+    <summary class="nav-dd-label">Visualisations</summary>
+    <a href="gdp-impact.html">
+      Gross Domestic Product Visualisation
+      <span>How does it impact you?</span>
+    </a>
+  </details>
+</div>
+  </li>
+  <li><a href="blog.html">Blog</a></li>
+</ul>
+      <div class="nav-right">
+        <div class="nav-status"><span class="nav-status-dot"></span>Available</div>
+        <label class="switch">
+          <input type="checkbox" class="theme-checkbox" id="themeToggle">
+          <span class="slider"></span>
+        </label>
+        <button class="nav-map-btn" type="button" aria-label="Show location on a map" aria-haspopup="dialog" aria-expanded="false">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+</header>
+
+
+<main>
+  <div class="article-header">
+    <div class="article-header-inner">
+      <a href="blog.html" class="article-back">
+        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        Back to blog
+      </a>
+      <div class="article-meta-row">
+        <span class="post-tag">Data Discovery</span>
+        <span class="post-tag">Decision Making</span>
+        <span class="post-date mono">Dec 2026</span>
+      </div>
+      <h1 class="article-title">The Data You Already Have</h1>
+      <p class="article-dek">Why the data organisations already hold is their most valuable but overlooked asset, and what it takes to turn it into decisions.</p>
+      <div class="article-byline">
+        <div class="article-byline-left">
+          <span>Vishwa Vijaysheel</span>
+          <span class="dot"></span>
+          <span>8 min read</span>
+        </div>
+        <div class="article-views" aria-live="polite">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span class="count" id="articleViewCount">—</span>
+          <span>reads so far</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <article class="article-body">
+    <p class="article-lede">Ask most organisations what they need to make better decisions and the answer arrives quickly: more data, a better platform, a new dashboard. Almost nobody starts with a different question: what do we already hold that we have never properly looked at?</p>
+
+    <p>It is an uncomfortable question, because the honest answer is usually "quite a lot". Years of operational extracts, survey results, audit findings, finance packs, consultant reports and one-off analyses sit in shared drives, inboxes and the personal folders of people who may or may not still work there. Each was created because someone, at some point, needed an answer. Most were read once, filed, and never opened again.</p>
+
+    <h2>The answer is already in a folder</h2>
+
+    <p>A pattern I keep seeing goes like this. A topic starts to be talked about in leadership meetings: customer churn, rising rework, a slow approvals process. The conversation gathers momentum, a project is scoped, a team is assembled, and new data collection or a new tool is proposed to understand the problem. Months later, someone mentions that a report from eighteen months ago already looked at exactly this. It was thorough, it was well made, and it had been sitting in a folder the whole time.</p>
+
+    <p>The reverse happens too, and it is quieter and more costly. The most valuable insight an organisation holds may relate to a problem nobody is currently talking about. Because nobody is talking about it, nobody goes looking, and the spreadsheet that would have exposed it stays shut.</p>
+
+    <p class="article-pull">Most organisations don't have a data shortage. They have a memory problem.</p>
+
+    <h2>How data ends up in silos</h2>
+
+    <p>It is tempting to blame silos on territorial teams or poor technology. In my experience the causes are far more ordinary.</p>
+    <ul>
+      <li><strong>Data is created for one purpose.</strong> A report built to answer one question is labelled, stored and understood in terms of that question. Nobody thinks to ask what else it could answer.</li>
+      <li><strong>Knowledge lives in people.</strong> The person who knows which extract is reliable, or why a field means something unexpected, eventually moves on. The file stays, and the context leaves.</li>
+      <li><strong>Ownership stops at the team boundary.</strong> Each team looks after its own data well enough for its own needs. Nobody is responsible for knowing what exists across the whole organisation.</li>
+      <li><strong>Storage is not the same as discoverability.</strong> A document that exists in a folder structure only its author understands might as well not exist.</li>
+    </ul>
+
+    <p>None of this is negligence. It is simply what happens when an organisation optimises for producing data and never designs for rediscovering it.</p>
+
+    <h2>Why decisions follow conversation, not evidence</h2>
+
+    <p>Without a habit of looking at what is already held, decisions tend to follow whatever is most visible. The issue raised by the loudest stakeholder, the problem that featured in last week's meeting, the idea that arrived with a confident presentation: these set the agenda, because they are in front of people.</p>
+
+    <p>The result is a particular kind of waste. Projects are launched on the strength of what is being discussed rather than what is actually significant. Stakeholders are rarely being careless. They simply cannot weigh evidence they do not know exists. They don't realise the data they already have could answer many of their questions, so they don't ask them, and the organisation keeps working from a thinner picture than it needs to.</p>
+
+    <p>Over time this compounds. Every decision made without the available evidence is a small missed improvement, and small missed improvements, left alone for years, add up to a large gap between how the organisation performs and how it could.</p>
+
+    <h2>Data discovery as a regular practice</h2>
+
+    <p>The fix is not a one-off clean-up. A single audit produces a catalogue that is out of date within a year. What works is treating discovery as a standing practice, a rhythm that sits alongside planning and budgeting. There is no single prescribed method, but the following sequence is a useful backbone.</p>
+
+    <p><strong>1. Take stock of what is held.</strong> List the reports, datasets, spreadsheets, survey results and archived analyses across teams. Do not aim for perfection. A rough inventory that exists beats a complete one that never gets finished.</p>
+
+    <p><strong>2. Describe each item by the questions it could answer.</strong> Most catalogues describe what a file <em>is</em>. A far more useful description is what it can <em>tell you</em>. "Quarterly complaints extract" is a label. "Which products and regions generate repeat complaints, and how quickly they are resolved" is an invitation.</p>
+
+    <p><strong>3. Put the inventory next to the current business problems.</strong> Gather people from different functions and place the live problems beside the list of what is held. Ask of each problem: do we already have something that speaks to this? These sessions are where unexpected connections appear, because the person who knows the problem and the person who knows the data are rarely in the same room.</p>
+
+    <p><strong>4. Test cheaply before committing.</strong> A short, bounded analysis of existing data can show within days whether an idea has substance. If it does, you have a stronger case for investment. If it doesn't, you have saved a project.</p>
+
+    <p><strong>5. Record what was found.</strong> Write down the question, the source, the finding and the caveats, and store it where the next person will look. This is how a discovery stops being one person's memory and becomes organisational knowledge.</p>
+
+    <p><strong>6. Repeat on a schedule.</strong> New data arrives, new problems emerge, and old data becomes relevant in new ways. Quarterly is a sensible starting point, and it is far less effort than it sounds once the first inventory exists.</p>
+
+    <h2>Where the synergy happens</h2>
+
+    <p>The real value is not in the inventory and it is not in the business problem list. It is in the pairing of the two. Neither is especially powerful alone. A catalogue of datasets with no problem attached is an archive. A list of problems with no data attached is a wish list. Put them side by side and each makes the other useful.</p>
+
+    <p>Consider the kinds of connections that tend to surface. A log of customer complaints, read alongside a staffing roster, may show that problems cluster around particular shifts rather than particular products. Maintenance records, read against a budget forecast, may show which assets are quietly becoming more expensive to keep running than to replace. A survey run for one purpose may contain the segment insight a different team has been trying to commission for a year.</p>
+
+    <p>None of these requires new data, a new platform or a transformation programme. They require someone to look at what is there with a live problem in mind. That is why I would argue this pairing may be the single most valuable lever of growth available to most organisations: it is cheap, it is fast, and it draws on an asset they have already paid for.</p>
+
+    <h2>Common pitfalls</h2>
+
+    <p><strong>Treating discovery as a one-off audit.</strong> The inventory goes stale and the habit never forms. The point is the rhythm, not the document.</p>
+
+    <p><strong>Cataloguing for its own sake.</strong> An inventory that is not tied to real questions becomes another archive. Always keep a current problem in the room.</p>
+
+    <p><strong>Leaving it to a single team.</strong> If discovery belongs only to IT or only to analytics, the business context is missing. The people closest to the problems need to take part.</p>
+
+    <p><strong>Trusting old data blindly.</strong> Existing data has an age, a purpose and limitations. Part of discovery is being honest about what a dataset can and cannot support, and flagging where it needs refreshing.</p>
+
+    <p><strong>Reaching for new data first.</strong> Collecting something new is sometimes the right call. But it should come after you have established what is already available, not instead of looking.</p>
+
+    <h2>What good looks like</h2>
+
+    <p>When an organisation has made discovery a habit, a few signs tend to show up:</p>
+    <ul>
+      <li>Project proposals routinely state what existing data was reviewed before new work was requested.</li>
+      <li>Reports and analyses are findable, described in plain language, and carry their caveats with them.</li>
+      <li>People from different functions meet regularly to match problems with information, and are not surprised by what turns up.</li>
+      <li>Decisions can be traced to evidence, rather than to whichever topic was loudest that month.</li>
+    </ul>
+
+    <p>A simple test is whether people reach for the same set of questions before starting anything new:</p>
+
+    <div class="article-questions">
+      <p>Do we already hold something that answers this?</p>
+      <p>Who produced it, and for what purpose?</p>
+      <p>How current is it, and what are its limits?</p>
+      <p>What would we need to trust it?</p>
+      <p>Who else is asking the same question?</p>
+    </div>
+
+    <p>An organisation that asks these as a matter of course has turned a stock of forgotten files into working infrastructure.</p>
+
+    <h2>The cheapest growth lever</h2>
+
+    <p>Growth conversations usually turn to what an organisation should acquire: new tools, new talent, new data. Those all have their place. But they overlook what sits closest to hand. The information an organisation already holds is the record of its own experience: what it has tried, what it has measured, what it has learned and then forgotten.</p>
+
+    <p class="article-pull">The data you already have has been paid for. The only question is whether it is being used.</p>
+
+    <p>Making discovery a regular practice, and tying it to the problems the business is actually trying to solve, costs very little compared with the alternatives. It sharpens decisions, prevents duplicated effort, and surfaces improvements that would otherwise stay hidden for years.</p>
+
+    <p>If your organisation is about to launch another project on the strength of what is being talked about, it may be worth pausing for a week first. Open the folders, ask the questions, and see what is already there. The most valuable answer may be sitting in a spreadsheet nobody has opened in a year.</p>
+  </article>
+
+  <div class="article-tags-row">
+    <span class="post-tag">Data Discovery</span>
+    <span class="post-tag">Data Silos</span>
+    <span class="post-tag">Analytics Culture</span>
+  </div>
+
+  <nav class="article-nav">
+    <a href="blog.html" class="article-nav-link">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7" transform="rotate(180 12 12)"/></svg>
+      All articles
+    </a>
+    <a href="reverse-engineering-data-strategy.html" class="article-nav-link next">
+      Related: Reverse Engineering Data Strategy
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+    </a>
+  </nav>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      <p class="footer-name">Vishwa Vijaysheel</p>
+      <p class="footer-role">Data Analyst · Brisbane, QLD</p>
+      <div class="footer-contacts">
+        <a href="https://www.linkedin.com/in/vishwavijaysheel/" class="footer-pill" aria-label="LinkedIn"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a>
+        <a href="https://github.com/dashboard" class="footer-pill" aria-label="GitHub"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg></a>
+        <a href="mailto:vishwa7509@outlook.com" class="footer-pill" aria-label="Email"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg></a>
+      </div>
+    </div>
+    <div class="footer-right">
+      <p class="footer-copy">© 2026 Vishwa Vijaysheel</p>
+      <p class="footer-made">Built with intent.</p>
+    </div>
+  </div>
+  <hr class="footer-divider">
+  
+</footer>
+
+<script src="assets/js/script.js"></script>
+<script>document.documentElement.classList.remove('dark-pre');</script>
+</body>
+</html>

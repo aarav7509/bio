@@ -980,16 +980,37 @@ html.brand-mono .nav-brand:not(:hover):not(:focus-visible) .nav-brand-sub {
 }
 
 /* ── Location button + circular map popup ─────────────────────────── */
+.nav-brand { margin-right: auto; }            /* menu + map button sit together on the right */
+
 .nav-map-btn {
-  width: 30px; height: 30px; flex-shrink: 0; padding: 0;
+  flex-shrink: 0; width: 34px; height: 34px; margin-left: 1rem; padding: 0;
   display: grid; place-items: center;
-  background: none; border: 1px solid var(--line-strong); border-radius: 50%;
+  background: none; border: 0; border-radius: var(--radius);
   color: var(--ink-dim); cursor: pointer;
-  transition: color .15s ease, border-color .15s ease, transform .15s ease;
+  transition: color .15s ease, transform .15s ease;
 }
-.nav-map-btn:hover,
-.nav-map-btn[aria-expanded="true"] { color: var(--accent); border-color: var(--accent); }
-.nav-map-btn:active { transform: scale(.94); }
+.nav-map-btn svg { width: 19px; height: 19px; overflow: visible; }
+.nav-map-btn .pin-body { fill: transparent; transition: fill .2s ease; }
+.nav-map-btn .pin-dot  { fill: transparent; transition: fill .2s ease; }
+.nav-map-btn:focus-visible,
+.nav-map-btn[aria-expanded="true"] { color: var(--accent); }
+.nav-map-btn:focus-visible .pin-body,
+.nav-map-btn[aria-expanded="true"] .pin-body { fill: var(--accent-bg); }
+.nav-map-btn:focus-visible .pin-dot,
+.nav-map-btn[aria-expanded="true"] .pin-dot { fill: var(--bg); }
+@media (hover: hover) {
+  .nav-map-btn:hover { color: var(--accent); transform: translateY(-1px); }
+  .nav-map-btn:hover .pin-body { fill: var(--accent-bg); }
+  .nav-map-btn:hover .pin-dot  { fill: var(--bg); }
+}
+.nav-map-btn:active { transform: scale(.92); }
+
+/* Phones: the button lives in the top bar beside the hamburger (not inside the collapsed menu) */
+@media (max-width: 780px) {
+  .nav-map-btn { order: 2; margin-left: 0; margin-right: 0.4rem; width: 40px; height: 40px; }
+  .nav-map-btn svg { width: 21px; height: 21px; }
+  .nav-toggle { order: 3; }
+}
 
 html.map-open { overflow: hidden; }
 
