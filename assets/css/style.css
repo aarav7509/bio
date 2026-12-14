@@ -484,7 +484,7 @@ main { max-width: var(--maxw); margin: 0 auto; padding: 0 var(--gutter); }
 .hero-role::before { content: '<'; color: var(--accent); margin-right: 0.2em; }
 .hero-role::after { content: ' />'; color: var(--accent); }
 
-.hero-bio { color: var(--ink-dim); font-size: 0.98rem; max-width: 46ch; margin-bottom: 1.3em; }
+.hero-bio { color: var(--ink-dim); font-size: 0.98rem; max-width: 60ch; margin-bottom: 1.3em; }
 .hero-bio strong { color: var(--ink); font-weight: 500; }
 
 .hero-ctas { display: flex; gap: 0.9em; margin-bottom: 1.5em; flex-wrap: wrap; }
@@ -642,6 +642,7 @@ footer { border-top: 1px solid var(--line); margin-top: 0.5em; }
 }
 .footer-pill:hover { color: var(--ink); border-color: var(--ink); }
 .footer-right { text-align: right; }
+.footer-actions { justify-content: flex-end; margin-top: 0.9em; }
 .footer-copy { font-family: var(--mono); font-size: 0.78rem; color: var(--ink-dim); }
 .footer-made { font-family: var(--mono); font-size: 0.72rem; color: var(--ink-faint); margin-top: 0.4em; }
 .footer-divider { border: none; border-top: 1px solid var(--line); max-width: var(--maxw); margin: 0 auto; }
@@ -655,6 +656,7 @@ footer { border-top: 1px solid var(--line); margin-top: 0.5em; }
 .footer-avail { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); }
 @media (max-width: 560px) {
   .footer-right { text-align: left; }
+  .footer-actions { justify-content: flex-start; }
   .footer-bottom { flex-direction: column; align-items: flex-start; }
 }
 
