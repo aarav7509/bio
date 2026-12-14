@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Account recovery map — Vishwa Vijaysheel</title>
+<meta name="description" content="Map how your online accounts reset each other, and find the one account or phone number that could take down all the rest. Runs in your browser; nothing is sent anywhere." />
+<link rel="stylesheet" href="assets/css/style.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<script>if(localStorage.getItem('theme')==='dark'){document.documentElement.classList.add('dark-pre');}</script>
+<style>.dark-pre body{background:#0a0a0b;color:#f4f4f1;}</style>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+/* ── Account recovery map (page-specific, built on the site tokens) ── */
+.rm-grid { display: grid; grid-template-columns: minmax(290px, 380px) 1fr; gap: 2.4em; align-items: start; padding-bottom: 3em; }
+.rm-h { font-family: var(--mono); font-size: 0.72rem; color: var(--ink-faint); text-transform: lowercase; margin-bottom: 0.9em; display: flex; justify-content: space-between; align-items: center; gap: 1em; }
+.rm-h b { color: var(--ink-dim); font-weight: 500; }
+.rm-privacy { font-family: var(--mono); font-size: 0.7rem; color: var(--ink-dim); border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 0.7em 0.9em; margin-bottom: 1.6em; line-height: 1.55; }
+.rm-privacy::before { content: '● '; color: var(--accent); }
+#pagesubtitleacc { max-width: 200ch; }
+
+.rm-chips { display: flex; flex-wrap: wrap; gap: 0.45em; margin-bottom: 1em; }
+.rm-chip { font-family: var(--mono); font-size: 0.72rem; color: var(--ink-dim); background: none; border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 0.4em 0.7em; cursor: pointer; transition: .15s ease; }
+.rm-chip:hover { color: var(--ink); border-color: var(--ink); }
+.rm-chip[aria-pressed="true"] { color: var(--accent-on); background: var(--accent-bg); border-color: var(--accent-bg); font-weight: 600; }
+.rm-add { display: flex; gap: 0.5em; margin-bottom: 1.4em; }
+.rm-add input { flex: 1; min-width: 0; font-family: var(--mono); font-size: 0.78rem; color: var(--ink); background: var(--bg-raise); border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 0.55em 0.8em; }
+.rm-add input:focus { outline: none; border-color: var(--ink); }
+.rm-btn { font-family: var(--mono); font-size: 0.74rem; color: var(--ink); background: none; border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 0.5em 0.9em; cursor: pointer; transition: .15s ease; white-space: nowrap; }
+.rm-btn:hover { border-color: var(--ink); }
+.rm-tools { display: flex; gap: 0.8em; margin-top: 1.2em; }
+.rm-link { font-family: var(--mono); font-size: 0.72rem; color: var(--ink-dim); background: none; border: none; border-bottom: 1px solid var(--line-strong); padding: 0 0 1px; cursor: pointer; }
+.rm-link:hover { color: var(--ink); border-color: var(--ink); }
+
+.rm-row { border-top: 1px solid var(--line); padding: 0.9em 0; }
+.rm-row-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5em; }
+.rm-row-name { font-family: var(--display); font-weight: 600; font-size: 0.95rem; }
+.rm-x { width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; background: none; color: var(--ink-faint); border: 1px solid transparent; border-radius: var(--radius); cursor: pointer; font-size: 1rem; line-height: 1; }
+.rm-x:hover { color: var(--ink); border-color: var(--line-strong); }
+.rm-row select { width: 100%; font-family: var(--mono); font-size: 0.74rem; color: var(--ink); background: var(--bg-raise); border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 0.6em 0.7em; }
+.rm-row select:focus { outline: none; border-color: var(--ink); }
+.rm-empty-list { font-family: var(--mono); font-size: 0.75rem; color: var(--ink-faint); border-top: 1px solid var(--line); padding-top: 1em; }
+
+.rm-map { border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-raise); }
+.rm-map svg { display: block; width: 100%; height: auto; }
+.rm-legend { display: flex; flex-wrap: wrap; gap: 0.5em 1.4em; font-family: var(--mono); font-size: 0.68rem; color: var(--ink-faint); padding: 0.8em 1em; border-top: 1px solid var(--line); }
+.rm-legend i { display: inline-block; width: 9px; height: 9px; border: 1px solid var(--line-strong); margin-right: 0.5em; vertical-align: -1px; }
+.rm-legend .k-origin { background: var(--ink); border-color: var(--ink); }
+.rm-legend .k-fallen { background: var(--accent-bg); border-color: var(--accent-bg); }
+
+/* graph */
+.rm-node { cursor: pointer; outline: none; }
+.rm-node rect.body { fill: var(--bg-raise); stroke: var(--line-strong); stroke-width: 1; transition: fill .35s ease, stroke .35s ease; }
+.rm-node text { font-family: var(--mono); font-size: 11.5px; fill: var(--ink); text-anchor: middle; dominant-baseline: central; pointer-events: none; transition: fill .35s ease; }
+.rm-node:hover rect.body, .rm-node:focus-visible rect.body { stroke: var(--ink); }
+.rm-node.fallen rect.body { fill: var(--accent-bg); stroke: var(--accent-bg); }
+.rm-node.fallen text { fill: var(--accent-on); }
+.rm-node.origin rect.body { fill: var(--ink); stroke: var(--ink); }
+.rm-node.origin text { fill: var(--bg); }
+.rm-node.unset rect.body { stroke-dasharray: 3 3; }
+.rm-node rect.worst { fill: none; stroke: var(--accent); stroke-width: 1; stroke-dasharray: 2 3; }
+.rm-badge circle { fill: var(--bg); stroke: var(--line-strong); }
+.rm-badge text { font-size: 9px; font-weight: 600; fill: var(--ink-dim); }
+.rm-badge.warn circle { stroke: var(--accent); }
+.rm-badge.warn text { fill: var(--accent); }
+.rm-edge { stroke: var(--line-strong); stroke-width: 1.2; fill: none; transition: stroke .35s ease; }
+.rm-edge.on { stroke: var(--accent); stroke-width: 1.8; }
+.rm-arrow { fill: var(--ink-faint); }
+.rm-arrow-on { fill: var(--accent); }
+.rm-hint { font-family: var(--mono); font-size: 12px; fill: var(--ink-faint); text-anchor: middle; }
+
+/* verdict */
+.rm-verdict { margin-top: 1.8em; }
+.rm-risk { display: inline-block; font-family: var(--mono); font-size: 0.7rem; font-weight: 600; border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 0.3em 0.7em; margin-bottom: 0.9em; color: var(--ink-dim); }
+.rm-risk.critical { background: var(--accent-bg); border-color: var(--accent-bg); color: var(--accent-on); }
+.rm-risk.high { border-color: var(--accent); color: var(--accent); }
+.rm-verdict h3 { font-size: 1.3rem; margin-bottom: 0.4em; }
+.rm-sub { color: var(--ink-dim); font-size: 0.92rem; max-width: 62ch; margin-bottom: 1.4em; }
+.rm-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 2em; }
+.rm-box h4 { font-family: var(--mono); font-size: 0.72rem; font-weight: 500; color: var(--ink-faint); margin-bottom: 0.9em; }
+.rm-steps, .rm-fixes { list-style: none; padding: 0; margin: 0; }
+.rm-steps li { display: flex; gap: 0.8em; padding: 0.6em 0; border-top: 1px solid var(--line); font-size: 0.88rem; }
+.rm-steps .n { font-family: var(--mono); font-size: 0.68rem; color: var(--accent); min-width: 3.4em; padding-top: 0.2em; }
+.rm-fixes li { padding: 0.75em 0; border-top: 1px solid var(--line); font-size: 0.88rem; color: var(--ink-dim); counter-increment: fix; }
+.rm-fixes li strong { display: block; color: var(--ink); font-family: var(--display); font-size: 0.95rem; margin-bottom: 0.25em; }
+.rm-fixes li strong::before { content: counter(fix, decimal-leading-zero) '  '; font-family: var(--mono); font-size: 0.68rem; color: var(--accent); font-weight: 500; }
+.rm-fixes { counter-reset: fix; }
+.rm-note { font-family: var(--mono); font-size: 0.7rem; color: var(--ink-faint); margin-top: 1.4em; }
+@media (max-width: 900px) { .rm-grid { grid-template-columns: 1fr; } .rm-cols { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .rm-node rect.body, .rm-node text, .rm-edge { transition: none !important; } }
+</style>
+</head>
+<body>
+<canvas id="bgCanvas"></canvas>
+
+<header>
+  <nav>
+    
+   <a class="nav-brand" href="index.html" aria-label="Vishwa Vijaysheel, data and analytics — home">
+      <span class="nav-brand-name" aria-hidden="true"><span class="vv">V</span><span class="rest r1">ishwa </span><span class="vv vv2">V</span><span class="rest r2">ijaysheel</span></span>
+      <span class="nav-brand-sub" aria-hidden="true">data &amp; analytics</span>
+    </a>
+    <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-menu">
+     <ul>
+  <li class="has-dropdown">
+    <button class="nav-dd-toggle" type="button" aria-haspopup="true" aria-expanded="false">
+      Projects
+      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+   <div class="nav-dd">
+  <details class="nav-dd-group">
+    <summary class="nav-dd-label">Open data</summary>
+    <a href="parking-guide.html">
+      Brisbane parking meter guide
+      <span>Map, rules and cost estimates</span>
+    </a>
+    <a href="stormwater-guide.html">
+      Stormwater manhole explorer
+      <span>Map and data completeness</span>
+    </a>
+  </details>
+
+  <details class="nav-dd-group">
+    <summary class="nav-dd-label">Pattern Lab</summary>
+    <a href="linear-regression.html">
+      Regression
+      <span>One dragged point at a time</span>
+    </a>
+    <div class="nav-dd-soon">
+    Classification <small class="post-tag post-tag-upcoming" style="margin-left:0.5em;">Upcoming</small>
+    <span>Sorting the world into boxes, one boundary at a time</span>
+  </div>
+  </details>
+  <details class="nav-dd-group">
+    <summary class="nav-dd-label">Visualisations</summary>
+    <a href="gdp-impact.html">
+      Gross Domestic Product Visualisation
+      <span>How does it impact the you?</span>
+    </a>
+    <a href="account-recovery-map.html">
+      Account recovery map
+      <span>Find your single point of failure</span>
+    </a>
+  </details>
+</div>
+  </li>
+  <li><a href="blog.html">Blog</a></li>
+</ul>
+      <div class="nav-right">
+        <div class="nav-status"><span class="nav-status-dot"></span>Available</div>
+        <label class="switch">
+          <input type="checkbox" class="theme-checkbox" id="themeToggle">
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+      <button class="nav-map-btn" type="button" aria-label="Show location on a map" aria-haspopup="dialog" aria-expanded="false">
+      <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="pin-body" d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle class="pin-dot" cx="12" cy="10" r="2.5"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main>
+  <div class="page-header">
+    <p class="page-label">security tools</p>
+    <h1 class="page-title">Account recovery map</h1>
+    <p class="page-subtitle" id="pagesubtitleacc">Most account takeovers don't break the account itself. They break whatever can reset it. Map how your accounts recover through each other and find the one weak point that could bring the rest down.</p>
+  </div>
+
+  <div class="rm-grid">
+    <!-- LEFT: builder -->
+    <div>
+      <p class="rm-privacy">No passwords needed, only how each account is recovered. Everything stays in your browser; nothing is sent or saved.</p>
+
+      <p class="rm-h"><b>1 · pick your accounts</b><span id="rmCount"></span></p>
+      <div class="rm-chips" id="rmChips"></div>
+      <form class="rm-add" id="rmForm" autocomplete="off">
+        <input type="text" id="rmInput" maxlength="24" placeholder="Add another account…" aria-label="Add another account" />
+        <button class="rm-btn" type="submit">Add</button>
+      </form>
+
+      <p class="rm-h"><b>2 · how does each one reset?</b></p>
+      <div id="rmList"></div>
+      <div class="rm-tools">
+        <button class="rm-link" type="button" id="rmExample">Load example</button>
+        <button class="rm-link" type="button" id="rmClear">Clear all</button>
+      </div>
+    </div>
+
+    <!-- RIGHT: map + verdict -->
+    <div>
+      <p class="rm-h"><b>3 · your map</b><span>click any node to simulate a breach</span></p>
+      <div class="rm-map">
+        <svg id="rmSvg" viewBox="0 0 760 520" role="group" aria-label="Account recovery graph"></svg>
+        <div class="rm-legend">
+          <span>arrow = “resets through”</span>
+          <span><i class="k-origin"></i>breached</span>
+          <span><i class="k-fallen"></i>falls as a result</span>
+          <span>! = guessable reset</span>
+          <span>✓ = strong reset</span>
+        </div>
+      </div>
+      <div class="rm-verdict" id="rmVerdict" aria-live="polite"></div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      <p class="footer-name">Vishwa Vijaysheel</p>
+      <p class="footer-role">Data Analyst · Brisbane, QLD</p>
+      <div class="footer-contacts">
+        <a href="https://www.linkedin.com/in/vishwavijaysheel/" class="footer-pill" aria-label="LinkedIn"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a>
+        <a href="https://github.com/dashboard" class="footer-pill" aria-label="GitHub"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg></a>
+        <a href="mailto:vishwa7509@outlook.com" class="footer-pill" aria-label="Email"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg></a>
+      </div>
+    </div>
+    <div class="footer-right">
+      <p class="footer-copy">© 2026 Vishwa Vijaysheel</p>
+      <p class="footer-made">Built with intent.</p>
+      <div class="footer-contacts footer-actions">
+        <a href="assets/Vishwa_Vijaysheel_Resume.pdf" class="footer-pill" aria-label="Download résumé" title="Download résumé" download><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg></a>
+        <a href="mailto:vishwa7509@outlook.com" class="footer-pill" aria-label="Get in touch" title="Get in touch"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></a>
+      </div>
+    </div>
+  </div>
+  <hr class="footer-divider">
+</footer>
+
+<script src="assets/js/script.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var MAX = 12;
+  var PRESETS = ['Primary email', 'Work email', 'Apple ID / Google', 'Banking', 'myGov', 'Facebook', 'Instagram', 'Amazon', 'PayPal', 'Netflix', 'Cloud storage', 'Password manager'];
+  var PHONE = { id: 'phone', name: 'Mobile number', full: 'Mobile number (SIM)', phone: true };
+  var NS = 'http://www.w3.org/2000/svg';
+  var NODE_H = 32;
+
+  var accounts = [];
+  var pick = null;   // node the user clicked; null = show worst case
+  var counter = 0;
+
+  /* ---------- helpers ---------- */
+  function nid() { counter += 1; return 'a' + counter; }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function $(id) { return document.getElementById(id); }
+  function byId(id) {
+    if (id === 'phone') return PHONE;
+    for (var i = 0; i < accounts.length; i++) if (accounts[i].id === id) return accounts[i];
+    return null;
+  }
+  function usesPhone() { return accounts.some(function (a) { return a.rec === 'sms'; }); }
+  function nodes() { return accounts.concat(usesPhone() ? [PHONE] : []); }
+  function targetOf(a) {
+    if (a.rec === 'sms') return 'phone';
+    if (a.rec.indexOf('acct:') === 0) {
+      var id = a.rec.slice(5);
+      return id !== a.id && byId(id) ? id : null;
+    }
+    return null;
+  }
+  function short(name) { return name.length > 15 ? name.slice(0, 14) + '…' : name; }
+  function nodeW(nd) { return Math.min(132, Math.max(76, short(nd.name).length * 7 + 28)); }
+
+  /* ---------- model ---------- */
+  function dependents() {
+    var m = {};
+    accounts.forEach(function (a) {
+      var t = targetOf(a);
+      if (t) (m[t] = m[t] || []).push(a.id);
+    });
+    return m;
+  }
+  // depth map of everything that falls if `origin` is breached
+  function cascade(origin) {
+    var m = dependents(), depth = {}, q = [origin];
+    depth[origin] = 0;
+    while (q.length) {
+      var c = q.shift();
+      (m[c] || []).forEach(function (d) {
+        if (!(d in depth)) { depth[d] = depth[c] + 1; q.push(d); }
+      });
+    }
+    return depth;
+  }
+  function score(id) { return Object.keys(cascade(id)).length - 1; }
+  function worstNode() {
+    var best = null, bs = -1;
+    nodes().forEach(function (nd) {
+      var s = score(nd.id);
+      if (s > bs) { bs = s; best = nd; }
+    });
+    return best ? { node: best, score: bs } : null;
+  }
+  function findCycle() {
+    for (var i = 0; i < accounts.length; i++) {
+      var seen = [], cur = accounts[i].id;
+      while (cur && cur !== 'phone') {
+        if (seen.indexOf(cur) !== -1) return seen.slice(seen.indexOf(cur));
+        seen.push(cur);
+        var a = byId(cur);
+        cur = a ? targetOf(a) : null;
+      }
+    }
+    return null;
+  }
+  function riskLevel(s, others) {
+    if (s >= 4 || (others > 0 && s >= 2 && s / others >= 0.5)) return 'critical';
+    if (s >= 2) return 'high';
+    if (s === 1) return 'moderate';
+    return 'low';
+  }
+  function names(ids) {
+    return ids.map(function (id) { var n = byId(id); return n ? n.name : ''; }).join(', ');
+  }
+
+  /* ---------- builder UI ---------- */
+  function renderBuilder() {
+    $('rmCount').textContent = accounts.length + ' / ' + MAX;
+
+    $('rmChips').innerHTML = PRESETS.map(function (p) {
+      var on = accounts.some(function (a) { return a.name.toLowerCase() === p.toLowerCase(); });
+      return '<button type="button" class="rm-chip" data-chip="' + esc(p) + '" aria-pressed="' + on + '">' + esc(p) + '</button>';
+    }).join('');
+
+    if (!accounts.length) {
+      $('rmList').innerHTML = '<p class="rm-empty-list">Pick at least two accounts above to start.</p>';
+      return;
+    }
+    $('rmList').innerHTML = accounts.map(function (a) {
+      var others = accounts.filter(function (o) { return o.id !== a.id; }).map(function (o) {
+        return '<option value="acct:' + o.id + '"' + (a.rec === 'acct:' + o.id ? ' selected' : '') + '>' + esc(o.name) + '</option>';
+      }).join('');
+      return '<div class="rm-row">' +
+        '<div class="rm-row-top"><span class="rm-row-name">' + esc(a.name) + '</span>' +
+        '<button type="button" class="rm-x" data-remove="' + a.id + '" aria-label="Remove ' + esc(a.name) + '">×</button></div>' +
+        '<select data-id="' + a.id + '" aria-label="How ' + esc(a.name) + ' is reset">' +
+          '<option value=""' + (a.rec === '' ? ' selected' : '') + ' disabled>How do you reset it?</option>' +
+          '<option value="sms"' + (a.rec === 'sms' ? ' selected' : '') + '>Text message to my mobile</option>' +
+          (others ? '<optgroup label="Link or code sent to another account">' + others + '</optgroup>' : '') +
+          '<optgroup label="Strong">' +
+            '<option value="strong"' + (a.rec === 'strong' ? ' selected' : '') + '>Authenticator app, passkey or security key</option>' +
+          '</optgroup>' +
+          '<optgroup label="Weak">' +
+            '<option value="questions"' + (a.rec === 'questions' ? ' selected' : '') + '>Security questions</option>' +
+            '<option value="none"' + (a.rec === 'none' ? ' selected' : '') + '>Just the password / not sure</option>' +
+          '</optgroup>' +
+        '</select></div>';
+    }).join('');
+  }
+
+  /* ---------- graph ---------- */
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function edgePoint(from, to, w, gap) {
+    var dx = to.x - from.x, dy = to.y - from.y;
+    var tx = dx === 0 ? Infinity : (w / 2 + gap) / Math.abs(dx);
+    var ty = dy === 0 ? Infinity : (NODE_H / 2 + gap) / Math.abs(dy);
+    var t = Math.min(tx, ty);
+    return { x: from.x + dx * t, y: from.y + dy * t };
+  }
+  function layout(list, hubId) {
+    var pos = {}, cx = 380, cy = 262;
+    var ring = list.filter(function (n) { return n.id !== hubId; });
+    if (hubId) pos[hubId] = { x: cx, y: cy };
+    ring.forEach(function (nd, i) {
+      var ang = -Math.PI / 2 + 2 * Math.PI * i / ring.length;
+      pos[nd.id] = { x: cx + Math.cos(ang) * 290, y: cy + Math.sin(ang) * 200 };
+    });
+    return pos;
+  }
+  function currentOrigin(worst) {
+    if (pick && byId(pick) && (pick !== 'phone' || usesPhone())) return pick;
+    return worst ? worst.node.id : null;
+  }
+
+  function renderMap() {
+    var svg = $('rmSvg');
+    svg.innerHTML =
+      '<defs>' +
+      '<marker id="rmA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="rm-arrow" d="M0 1 L9 5 L0 9 z"/></marker>' +
+      '<marker id="rmB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="rm-arrow-on" d="M0 1 L9 5 L0 9 z"/></marker>' +
+      '</defs>';
+
+    var list = nodes();
+    if (!list.length) {
+      var t = el('text', { x: 380, y: 260, 'class': 'rm-hint' }, svg);
+      t.textContent = 'Add accounts to see how they connect';
+      return;
+    }
+
+    var w = worstNode();
+    var hub = (w && w.score >= 1 && list.length >= 3) ? w.node.id : null;
+    var pos = layout(list, hub);
+    var origin = currentOrigin(w);
+    var depth = origin ? cascade(origin) : {};
+
+    // edges first
+    accounts.forEach(function (a) {
+      var tid = targetOf(a);
+      if (!tid || !pos[a.id] || !pos[tid]) return;
+      var tn = byId(tid);
+      var s = edgePoint(pos[a.id], pos[tid], nodeW(a), 2);
+      var e = edgePoint(pos[tid], pos[a.id], nodeW(tn), 6);
+      var on = (a.id in depth) && (tid in depth);
+      el('line', {
+        x1: s.x, y1: s.y, x2: e.x, y2: e.y,
+        'class': 'rm-edge' + (on ? ' on' : ''),
+        'marker-end': 'url(#' + (on ? 'rmB' : 'rmA') + ')'
+      }, svg);
+    });
+
+    // nodes
+    list.forEach(function (nd) {
+      var p = pos[nd.id], width = nodeW(nd);
+      var cls = 'rm-node';
+      var d = depth[nd.id];
+      if (nd.id === origin) cls += ' origin';
+      else if (d !== undefined) cls += ' fallen';
+      if (!nd.phone && nd.rec === '') cls += ' unset';
+
+      var g = el('g', {
+        'class': cls, transform: 'translate(' + p.x + ',' + p.y + ')',
+        tabindex: 0, role: 'button',
+        'aria-label': (nd.full || nd.name) + ' — simulate a breach'
+      }, svg);
+      g.style.transitionDelay = '0ms';
+      var rect = el('rect', { 'class': 'body', x: -width / 2, y: -NODE_H / 2, width: width, height: NODE_H, rx: nd.phone ? 16 : 3 }, g);
+      if (d !== undefined && d > 0) {
+        rect.style.transitionDelay = (d * 170) + 'ms';
+      }
+      if (w && nd.id === w.node.id && w.score >= 1) {
+        el('rect', { 'class': 'worst', x: -width / 2 - 4, y: -NODE_H / 2 - 4, width: width + 8, height: NODE_H + 8, rx: nd.phone ? 20 : 5 }, g);
+      }
+      var label = el('text', { x: 0, y: 1 }, g);
+      label.textContent = short(nd.name);
+      el('title', {}, g).textContent = nd.full || nd.name;
+
+      if (!nd.phone && (nd.rec === 'questions' || nd.rec === 'none' || nd.rec === 'strong')) {
+        var warn = nd.rec !== 'strong';
+        var b = el('g', { 'class': 'rm-badge' + (warn ? ' warn' : ''), transform: 'translate(' + (width / 2 - 2) + ',' + (-NODE_H / 2 + 1) + ')' }, g);
+        el('circle', { r: 7 }, b);
+        var bt = el('text', { x: 0, y: 0.5 }, b);
+        bt.textContent = warn ? '!' : '✓';
+      }
+
+      function go() { pick = nd.id; renderMap(); renderVerdict(); }
+      g.addEventListener('click', go);
+      g.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); }
+      });
+    });
+  }
+
+  /* ---------- verdict ---------- */
+  function fixesFor(w, origin) {
+    var out = [], dep = dependents();
+    var phoneDeps = dep.phone || [];
+
+    if (w && w.score >= 1) {
+      if (w.node.phone) {
+        out.push(['Protect your phone number',
+          'Anyone who hijacks your SIM can reach ' + w.score + ' of your accounts, starting with ' + names(phoneDeps.slice(0, 3)) + (phoneDeps.length > 3 ? ' and others' : '') + ' (they reset by text). Ask your mobile provider about a port-out lock or account PIN, and move those to an authenticator app.']);
+      } else {
+        var chainEnd = targetOf(w.node);
+        out.push(['Harden ' + w.node.name,
+          'It sits at the top of your longest chain, so protect it hardest. Use a passkey or authenticator app instead of SMS, keep its recovery codes offline, and make sure its own reset doesn\u2019t loop back into this chain' + (chainEnd ? ' (right now it resets through ' + byId(chainEnd).name + ').' : '.')]);
+      }
+    }
+    if (phoneDeps.length >= 1 && !(w && w.node.phone)) {
+      out.push(['Reduce reliance on SMS',
+        phoneDeps.length + ' account' + (phoneDeps.length > 1 ? 's' : '') + ' reset by text (' + names(phoneDeps.slice(0, 3)) + (phoneDeps.length > 3 ? ', …' : '') + '). Text messages can be intercepted or SIM-swapped; an authenticator app can\u2019t.']);
+    }
+    var weak = accounts.filter(function (a) { return a.rec === 'questions' || a.rec === 'none'; });
+    if (weak.length) {
+      out.push(['Replace the guessable resets',
+        names(weak.map(function (a) { return a.id; }).slice(0, 4)) + (weak.length > 4 ? ' and more' : '') + ' can be reset with guessable answers or nothing at all. Store random answers in a password manager, or add an authenticator app.']);
+    }
+    var cyc = findCycle();
+    if (cyc) {
+      out.push(['Break the loop',
+        names(cyc) + ' reset through each other. If one falls, they all do, and you could lock yourself out too. Give one of them an independent method, like an authenticator app or printed recovery codes.']);
+    }
+    var unset = accounts.filter(function (a) { return a.rec === ''; });
+    if (unset.length) {
+      out.push(['Finish the map',
+        unset.length + ' account' + (unset.length > 1 ? 's' : '') + ' still need a reset method, so the results above may be understated.']);
+    }
+    if (!out.length) {
+      out.push(['Keep it this way',
+        'No single account takes down more than one other. Keep recovery codes offline, and review this map whenever you add an important account.']);
+    }
+    return out.slice(0, 4);
+  }
+
+  function renderVerdict() {
+    var box = $('rmVerdict');
+    if (accounts.length < 2) {
+      box.innerHTML = '<p class="rm-sub">Add at least two accounts and choose how each one resets. The verdict appears here.</p>';
+      return;
+    }
+    var w = worstNode();
+    var origin = currentOrigin(w);
+    var o = byId(origin);
+    var depth = cascade(origin);
+    var fallen = Object.keys(depth).filter(function (k) { return k !== origin; });
+    var others = accounts.length - (o && !o.phone ? 1 : 0);
+    var wOthers = accounts.length - (w.node.phone ? 0 : 1);
+    var level = riskLevel(w.score, wOthers);
+    var levelName = { critical: 'Critical', high: 'High', moderate: 'Moderate', low: 'Low' }[level];
+
+    var isWorst = origin === w.node.id;
+    var head, sub;
+    if (isWorst && w.score >= 1) {
+      head = 'Single point of failure: ' + esc(o.full || o.name);
+    } else if (isWorst) {
+      head = 'No single point of failure';
+    } else {
+      head = 'If ' + esc(o.full || o.name) + ' is breached';
+    }
+    if (fallen.length) {
+      sub = fallen.length + ' of ' + others + ' account' + (others > 1 ? 's' : '') + ' can be taken over from here, one reset at a time.';
+    } else {
+      sub = 'Nothing else depends on this one. Breaching it stays contained.';
+    }
+
+    // steps
+    var byDepth = {}, maxD = 0;
+    fallen.forEach(function (id) {
+      var d = depth[id];
+      (byDepth[d] = byDepth[d] || []).push(id);
+      if (d > maxD) maxD = d;
+    });
+    var steps = '';
+    for (var d = 1; d <= maxD; d++) {
+      steps += '<li><span class="n">step ' + d + '</span><span>' + esc(names(byDepth[d])) + '</span></li>';
+    }
+    if (!steps) steps = '<li><span class="n">—</span><span>No further accounts fall.</span></li>';
+
+    var fixes = fixesFor(w, origin).map(function (f) {
+      return '<li><strong>' + esc(f[0]) + '</strong>' + esc(f[1]) + '</li>';
+    }).join('');
+
+    var worstLine = (w.score >= 1)
+      ? 'Worst case: ' + esc(w.node.full || w.node.name) + ' takes down ' + w.score + ' of ' + wOthers + '.'
+      : 'Worst case: nothing cascades.';
+
+    box.innerHTML =
+      '<span class="rm-risk ' + level + '">Concentration risk · ' + levelName + '</span>' +
+      '<h3>' + head + '</h3>' +
+      '<p class="rm-sub">' + esc(sub) + ' <span style="color:var(--ink-faint)">' + worstLine + '</span>' +
+      (isWorst ? '' : ' <button class="rm-link" type="button" id="rmWorst">Show worst case</button>') + '</p>' +
+      '<div class="rm-cols">' +
+        '<div class="rm-box"><h4>how the breach spreads</h4><ul class="rm-steps">' + steps + '</ul></div>' +
+        '<div class="rm-box"><h4>fix these first</h4><ul class="rm-fixes">' + fixes + '</ul></div>' +
+      '</div>' +
+      '<p class="rm-note">This is a model of how your accounts depend on each other, not a scan of your real accounts. Check each service\u2019s own recovery settings for the real picture.</p>';
+
+    var btn = $('rmWorst');
+    if (btn) btn.addEventListener('click', function () { pick = null; renderMap(); renderVerdict(); });
+  }
+
+  function renderAll() { renderBuilder(); renderMap(); renderVerdict(); }
+  function renderResults() { renderMap(); renderVerdict(); }
+
+  /* ---------- actions ---------- */
+  function addAccount(name, rec) {
+    name = name.replace(/\s+/g, ' ').trim();
+    if (!name || accounts.length >= MAX) return null;
+    var exists = accounts.some(function (a) { return a.name.toLowerCase() === name.toLowerCase(); });
+    if (exists) return null;
+    var a = { id: nid(), name: name, rec: rec || '' };
+    accounts.push(a);
+    return a;
+  }
+  function removeAccount(id) {
+    accounts = accounts.filter(function (a) { return a.id !== id; });
+    accounts.forEach(function (a) { if (a.rec === 'acct:' + id) a.rec = ''; });
+    if (pick === id) pick = null;
+  }
+  function loadExample() {
+    accounts = []; pick = null;
+    var email = addAccount('Primary email', 'sms');
+    var fb = addAccount('Facebook', 'acct:' + email.id);
+    addAccount('Apple ID / Google', 'acct:' + email.id);
+    addAccount('Banking', 'acct:' + email.id);
+    addAccount('myGov', 'acct:' + email.id);
+    addAccount('Instagram', 'acct:' + fb.id);
+    addAccount('PayPal', 'acct:' + email.id);
+    addAccount('Netflix', 'acct:' + email.id);
+    addAccount('Amazon', 'none');
+  }
+
+  /* ---------- events ---------- */
+  $('rmChips').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-chip]');
+    if (!b) return;
+    var name = b.getAttribute('data-chip');
+    var found = accounts.filter(function (a) { return a.name.toLowerCase() === name.toLowerCase(); })[0];
+    if (found) removeAccount(found.id); else addAccount(name, '');
+    renderAll();
+  });
+  $('rmForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var inp = $('rmInput');
+    addAccount(inp.value, '');
+    inp.value = '';
+    renderAll();
+  });
+  $('rmList').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-remove]');
+    if (!b) return;
+    removeAccount(b.getAttribute('data-remove'));
+    renderAll();
+  });
+  $('rmList').addEventListener('change', function (e) {
+    var s = e.target.closest('select[data-id]');
+    if (!s) return;
+    var a = byId(s.getAttribute('data-id'));
+    if (a) a.rec = s.value;
+    renderResults();
+  });
+  $('rmExample').addEventListener('click', function () { loadExample(); renderAll(); });
+  $('rmClear').addEventListener('click', function () { accounts = []; pick = null; renderAll(); });
+
+  loadExample();
+  renderAll();
+})();
+</script>
+<script>document.documentElement.classList.remove('dark-pre');</script>
+</body>
+</html>

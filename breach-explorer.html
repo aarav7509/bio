@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Australian data breach explorer — Vishwa Vijaysheel</title>
+<meta name="description" content="Explore Australian notifiable data breach statistics from the OAIC: how many, what caused them, and what to do if you get a notice." />
+<link rel="stylesheet" href="assets/css/style.css" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<script>if(localStorage.getItem('theme')==='dark'){document.documentElement.classList.add('dark-pre');}</script>
+<style>
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);margin:0}
+.bx{max-width:var(--maxw);margin:0 auto;padding:2em var(--gutter) 3em}
+.bx a{color:var(--accent)}
+.bx-back{font-family:var(--mono);font-size:.8rem;color:var(--ink-dim)!important;text-decoration:none}
+.bx-label{font-family:var(--mono);font-size:.75rem;color:var(--ink-dim);text-transform:lowercase;margin:2em 0 .3em}
+.bx h1{font-family:var(--display);font-size:clamp(1.8rem,4vw,2.6rem);margin:.1em 0 .3em;line-height:1.1}
+.bx-lead{color:var(--ink-dim);max-width:62ch;line-height:1.6}
+.bx-card{background:var(--bg-raise);border:1px solid var(--line);border-radius:var(--radius);padding:1.2em 1.3em;margin-top:1em}
+.bx-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.8em}
+.bx-tabs{display:flex;gap:.4em}
+.bx-tabs button,.bx-bar{font-family:var(--mono);font-size:.78rem;cursor:pointer;color:var(--ink-dim);background:none;border:1px solid var(--line-strong);border-radius:var(--radius);padding:.45em .9em;transition:.15s ease}
+.bx-tabs button:hover{color:var(--ink);border-color:var(--ink)}
+.bx-tabs button.on{background:var(--accent-bg);color:var(--accent-on);border-color:var(--accent-bg);font-weight:600}
+.bx-chart{display:flex;align-items:flex-end;gap:clamp(.4em,2vw,1.2em);height:240px;margin-top:1.4em;border-bottom:1px solid var(--line-strong)}
+.bx-col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;height:100%;min-width:0}
+.bx-bar{padding:0;border:none;background:var(--ink-faint);opacity:.55;border-radius:var(--radius) var(--radius) 0 0;position:relative;width:100%}
+.bx-bar:hover{opacity:.85}
+.bx-bar.on{background:var(--accent-bg);opacity:1}
+.bx-bar.derived{background-image:repeating-linear-gradient(45deg,transparent 0 5px,rgba(255,255,255,.28) 5px 8px)}
+.bx-val{font-family:var(--mono);font-size:.78rem;text-align:center;margin-bottom:.35em}
+.bx-xs{display:flex;gap:clamp(.4em,2vw,1.2em);margin-top:.5em}
+.bx-xs span{flex:1;text-align:center;font-family:var(--mono);font-size:.68rem;color:var(--ink-dim);min-width:0}
+.bx-grid{display:grid;grid-template-columns:1fr 1fr;gap:1em}
+@media(max-width:760px){.bx-grid{grid-template-columns:1fr}}
+.bx-h{font-family:var(--display);font-size:1.05rem;margin:0 0 .2em}
+.bx-sub{font-family:var(--mono);font-size:.74rem;color:var(--ink-dim);margin:0 0 1em}
+.bx-stack{display:flex;height:34px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line)}
+.bx-stack i{display:block;height:100%}
+.bx-leg{list-style:none;padding:0;margin:.9em 0 0;font-size:.88rem}
+.bx-leg li{display:flex;justify-content:space-between;gap:1em;padding:.35em 0;border-bottom:1px dashed var(--line)}
+.bx-leg b{font-family:var(--mono);font-weight:500}
+.bx-dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:.55em}
+.bx-hrow{margin:.7em 0}
+.bx-hrow div{display:flex;justify-content:space-between;font-size:.88rem;margin-bottom:.25em}
+.bx-hrow s{display:block;height:8px;background:var(--line);border-radius:2px;text-decoration:none;overflow:hidden}
+.bx-hrow s i{display:block;height:100%;background:var(--accent-bg)}
+.bx-note{font-size:.8rem;color:var(--ink-dim);line-height:1.55;margin-top:1.2em}
+.bx-steps{counter-reset:s;list-style:none;padding:0;margin:.6em 0 0}
+.bx-steps li{counter-increment:s;display:flex;gap:.9em;padding:.65em 0;border-bottom:1px dashed var(--line);line-height:1.5;font-size:.93rem}
+.bx-steps li:before{content:counter(s);font-family:var(--mono);color:var(--accent);min-width:1.2em}
+.bx-empty{color:var(--ink-dim);font-size:.88rem;line-height:1.55}
+</style>
+</head>
+<body>
+<main class="bx">
+  <a class="bx-back" href="index.html">← back home</a>
+  <p class="bx-label">open data · cyber security</p>
+  <h1>Australian data breach explorer</h1>
+  <p class="bx-lead">How many data breaches are reported in Australia, what causes them, and what you can do when a company tells you yours was caught up in one. Figures come from the OAIC's Notifiable Data Breaches scheme.</p>
+
+  <section class="bx-card" aria-label="Notifications over time">
+    <div class="bx-top">
+      <div><p class="bx-h">Notifications received by the OAIC</p><p class="bx-sub" id="bxSub"></p></div>
+      <div class="bx-tabs" role="tablist">
+        <button class="on" data-view="half" role="tab">Half-year</button>
+        <button data-view="year" role="tab">Calendar year</button>
+      </div>
+    </div>
+    <div class="bx-chart" id="bxChart"></div>
+    <div class="bx-xs" id="bxXs"></div>
+  </section>
+
+  <div class="bx-grid">
+    <section class="bx-card" aria-live="polite">
+      <p class="bx-h">What caused them?</p>
+      <p class="bx-sub" id="bxCauseSub"></p>
+      <div id="bxCause"></div>
+    </section>
+    <section class="bx-card" aria-live="polite">
+      <p class="bx-h">How were they attacked?</p>
+      <p class="bx-sub" id="bxTypeSub"></p>
+      <div id="bxType"></div>
+    </section>
+  </div>
+
+  <section class="bx-card">
+    <p class="bx-h">Got a breach notice? Do this first</p>
+    <ol class="bx-steps">
+      <li><span>Check it's real. Don't click links in the message; go to the company's site or app directly. Breach notices are a favourite scam disguise.</span></li>
+      <li><span>Change the password for that account, and for any other account where you used the same one. Use a password manager so each is unique.</span></li>
+      <li><span>Turn on multi-factor authentication, starting with your email and banking.</span></li>
+      <li><span>Look at what was taken. Contact details mean watch for phishing; ID documents (licence, passport) mean ask the issuer about replacing them.</span></li>
+      <li><span>Need help? IDCARE (1800 595 160) is Australia's free identity and cyber support service, and <a href="https://www.cyber.gov.au/report-and-recover/report" target="_blank" rel="noopener">ReportCyber</a> takes reports.</span></li>
+    </ol>
+  </section>
+
+  <p class="bx-note" id="bxNote"></p>
+</main>
+
+<script>
+try{if(localStorage.getItem('theme')==='dark')document.body.classList.add('dark');}catch(e){}
+document.documentElement.classList.remove('dark-pre');
+
+// Figures compiled from OAIC statistics as reported by the OAIC and press coverage (see note on page).
+// "derived" = calculated from other published totals, not published directly.
+const HALF=[
+ {k:'h124',l:'Jan–Jun 2024',n:518},
+ {k:'h224',l:'Jul–Dec 2024',n:595},
+ {k:'h125',l:'Jan–Jun 2025',n:535,derived:true},
+ {k:'h225',l:'Jul–Dec 2025',n:670,mal:398,hum:194,types:[['Cyber incident',253],['Social engineering / impersonation',88],['Rogue employee / insider',34]]},
+ {k:'h126',l:'Jan–Jun 2026',n:667,mal:414,hum:178,health:149}
+];
+const YEAR=[{k:'y23',l:'2023',n:893},{k:'y24',l:'2024',n:1112},{k:'y25',l:'2025',n:1205}];
+const COL={mal:'#c2410c',hum:'#6c6f74',oth:'#d4d4cf'};
+let view='half',sel='h225';
+
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString('en-AU');
+
+function chart(){
+  const data=view==='half'?HALF:YEAR, max=Math.max(...data.map(d=>d.n));
+  $('bxSub').textContent=view==='half'?'Select a bar to see its breakdown. Hatched = derived from other published totals.':'Total notifications per calendar year.';
+  $('bxChart').innerHTML=data.map(d=>{
+    const h=Math.round(d.n/max*190);
+    return `<div class="bx-col"><div class="bx-val">${fmt(d.n)}</div><button class="bx-bar${d.derived?' derived':''}${d.k===sel?' on':''}" style="height:${h}px" data-k="${d.k}" aria-label="${d.l}: ${fmt(d.n)} notifications"></button></div>`;
+  }).join('');
+  $('bxXs').innerHTML=data.map(d=>`<span>${d.l}</span>`).join('');
+  $('bxChart').querySelectorAll('.bx-bar').forEach(b=>b.onclick=()=>{sel=b.dataset.k;chart();detail();});
+}
+
+function detail(){
+  const d=HALF.find(x=>x.k===sel);
+  if(!d){ // calendar-year view has no cause breakdown in this dataset
+    const y=YEAR.find(x=>x.k===sel);
+    $('bxCauseSub').textContent=y?y.l:'';
+    $('bxCause').innerHTML='<p class="bx-empty">Cause breakdowns here are half-yearly. Switch to Half-year and pick Jul–Dec 2025 or Jan–Jun 2026.</p>';
+    $('bxTypeSub').textContent='';$('bxType').innerHTML='';return;
+  }
+  $('bxCauseSub').textContent=d.l+' · '+fmt(d.n)+' notifications';
+  if(d.mal==null){
+    $('bxCause').innerHTML='<p class="bx-empty">No cause split compiled for this period. The two most recent half-years have one.</p>';
+  }else{
+    const oth=d.n-d.mal-d.hum, p=v=>(v/d.n*100).toFixed(0)+'%';
+    $('bxCause').innerHTML=`<div class="bx-stack" role="img" aria-label="Cause split">
+      <i style="width:${d.mal/d.n*100}%;background:${COL.mal}"></i><i style="width:${d.hum/d.n*100}%;background:${COL.hum}"></i><i style="width:${oth/d.n*100}%;background:${COL.oth}"></i></div>
+      <ul class="bx-leg">
+      <li><span><span class="bx-dot" style="background:${COL.mal}"></span>Malicious or criminal attack</span><b>${fmt(d.mal)} · ${p(d.mal)}</b></li>
+      <li><span><span class="bx-dot" style="background:${COL.hum}"></span>Human error</span><b>${fmt(d.hum)} · ${p(d.hum)}</b></li>
+      <li><span><span class="bx-dot" style="background:${COL.oth}"></span>Other / system fault (derived)</span><b>${fmt(oth)} · ${p(oth)}</b></li></ul>`;
+  }
+  if(d.types){
+    $('bxTypeSub').textContent='Top three malicious attack types, '+d.l;
+    $('bxType').innerHTML=d.types.map(t=>`<div class="bx-hrow"><div><span>${t[0]}</span><b class="mono">${t[1]}</b></div><s><i style="width:${t[1]/d.types[0][1]*100}%"></i></s></div>`).join('');
+  }else if(d.health){
+    $('bxTypeSub').textContent='Most affected sector, '+d.l;
+    $('bxType').innerHTML=`<div class="bx-hrow"><div><span>Health service providers</span><b>${d.health} of ${fmt(d.n)}</b></div><s><i style="width:${d.health/d.n*100}%"></i></s></div><p class="bx-empty">That is about ${(d.health/d.n*100).toFixed(0)}% of all notifications in the period.</p>`;
+  }else{
+    $('bxTypeSub').textContent=d.l;
+    $('bxType').innerHTML='<p class="bx-empty">No attack-type detail compiled for this period.</p>';
+  }
+}
+
+document.querySelectorAll('.bx-tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.bx-tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  view=b.dataset.view; sel=view==='half'?'h225':'y25'; chart(); detail();
+});
+
+$('bxNote').innerHTML='Sources: OAIC Notifiable Data Breaches statistics and releases, plus press coverage of them (IDM, The New Daily/AAP). Half-year attack-type figures are from coverage of the Jul–Dec 2025 data; the Jul–Dec 2025 malicious total (398) uses the later figure quoted when Jan–Jun 2026 was released, which differs slightly from the 405 reported earlier, as the OAIC revises as notifications are assessed. Jan–Jun 2025 is derived as 2025 total (1,205) minus Jul–Dec 2025 (670). Check the <a href="https://www.oaic.gov.au/privacy/notifiable-data-breaches" target="_blank" rel="noopener">OAIC dashboard</a> for the full and current dataset.';
+chart(); detail();
+</script>
+</body>
+</html>
